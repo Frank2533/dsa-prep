@@ -43,7 +43,7 @@ i = 0, j = 0, result = []
 while i < A.length AND j < B.length:
     lo = max(A[i].start, B[j].start)
     hi = min(A[i].end, B[j].end)
-    if lo <= hi: result.add([lo, hi])
+    if lo <= hi: result.append([lo, hi])
     if A[i].end < B[j].end: i++
     else: j++
 return result
@@ -71,22 +71,20 @@ Result: [[1,2],[5,5],[8,10],[15,23],[24,24],[25,25]] ✓
 ```
 
 ## Boilerplate Template
-```java
-import java.util.*;
-
-class Solution {
-    public int[][] intervalIntersection(int[][] firstList, int[][] secondList) {
-        List<int[]> result = new ArrayList<>();
-        int i = 0, j = 0;
-        while (i < firstList.length && j < secondList.length) {
-            int lo = Math.max(firstList[i][0], secondList[j][0]);
-            int hi = Math.min(firstList[i][1], secondList[j][1]);
-            if (lo <= hi) result.add(new int[]{lo, hi});
-            // advance pointer with smaller end
-            if (firstList[i][1] < secondList[j][1]) i++;
-            else j++;
-        }
-        return result.toArray(new int[0][]);
-    }
-}
+```python
+class Solution:
+    def intervalIntersection(self, firstList: list[list[int]], secondList: list[list[int]]) -> list[list[int]]:
+        result: list[list[int]] = []
+        i = j = 0
+        while i < len(firstList) and j < len(secondList):
+            lo = max(firstList[i][0], secondList[j][0])
+            hi = min(firstList[i][1], secondList[j][1])
+            if lo <= hi:
+                result.append([lo, hi])
+            # advance pointer with smaller end
+            if firstList[i][1] < secondList[j][1]:
+                i += 1
+            else:
+                j += 1
+        return result
 ```

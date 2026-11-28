@@ -28,7 +28,7 @@ Initialize both `slow` and `fast` at `head`. Move `fast` two steps and `slow` on
 ├──────────────────────────────┼───────────────────────────────────────────────┤
 │ Stop when fast==null OR      │ Even-length: fast lands on null.              │
 │ fast.next==null              │ Odd-length: fast.next is null.                │
-│                              │ Both conditions needed to avoid NPE           │
+│                              │ Both needed — None.next raises AttributeError │
 ├──────────────────────────────┼───────────────────────────────────────────────┤
 │ Return slow (second middle   │ For even-length [1,2,3,4], slow stops at 3   │
 │ for even-length lists)       │ (second of two middles) — LeetCode expected  │
@@ -39,7 +39,7 @@ Initialize both `slow` and `fast` at `head`. Move `fast` two steps and `slow` on
 ```
 slow = head
 fast = head
-while fast != null AND fast.next != null:
+while fast is not None AND fast.next is not None:
     slow = slow.next
     fast = fast.next.next
 return slow
@@ -50,7 +50,7 @@ return slow
 - Space: O(1) — two pointers
 
 ## Watch Out For
-- Check `fast != null` before `fast.next != null` — short-circuit prevents NPE
+- Check `fast` before `fast.next` (`while fast and fast.next`) — short-circuit prevents `AttributeError` on None
 - For even-length list, returns the SECOND middle node (LeetCode standard)
 
 ## Dry Run
@@ -58,26 +58,23 @@ return slow
 ```
 slow=1, fast=1
 slow=2, fast=3
-slow=3, fast=5 → fast.next=null, stop
+slow=3, fast=5 → fast.next=None, stop
 Return slow=3 ✓
 
 [1 → 2 → 3 → 4]
 slow=1, fast=1
 slow=2, fast=3
-slow=3, fast=null → stop
+slow=3, fast=None → stop
 Return slow=3 (second middle) ✓
 ```
 
 ## Boilerplate Template
-```java
-class Solution {
-    public ListNode middleNode(ListNode head) {
-        ListNode slow = head, fast = head;
-        while (fast != null && fast.next != null) {
-            slow = slow.next;
-            fast = fast.next.next;
-        }
-        return slow;
-    }
-}
+```python
+class Solution:
+    def middleNode(self, head: ListNode | None) -> ListNode | None:
+        slow = fast = head
+        while fast and fast.next:
+            slow = slow.next
+            fast = fast.next.next
+        return slow
 ```

@@ -55,17 +55,17 @@ dfs(board, row, col, node, result):
     ch = board[row][col]
     if ch == '#' OR ch not in node.children → return
 
-    board[row][col] = '#'          // mark visited
-    node = node.children[ch]       // descend Trie
+    board[row][col] = '#'          # mark visited
+    node = node.children[ch]       # descend Trie
 
-    if node.word != null:
-        result.add(node.word)
-        node.word = null           // deduplicate
+    if node.word is not None:
+        result.append(node.word)
+        node.word = None           # deduplicate
 
     for each of 4 directions:
         if in bounds → dfs(board, nr, nc, node, result)
 
-    board[row][col] = ch           // restore (backtrack)
+    board[row][col] = ch           # restore (backtrack)
 ```
 
 ## Complexity
@@ -102,7 +102,7 @@ Start DFS at (1,3) 'e':
   Try (0,3) 'n': node(e) has no 'n' → return
   Try (1,2) 'a': node(e) has 'a' ✓ → mark '#', descend to node(a)
     Try (1,1) 't': node(a) has 't' ✓ → mark '#', descend to node(t)
-      node(t).word = "eat" → add to result, null it
+      node(t).word = "eat" → add to result, None it
       No further Trie children → backtrack
     Restore (1,1) = 't'
     ... other directions pruned by Trie
@@ -115,7 +115,7 @@ Start DFS at (0,0) 'o':
   Try (0,1) 'a': node(o) has 'a' ✓ → mark '#', descend to node(a)
     Try (1,1) 't': node(a) has 't' ✓ → mark '#', descend to node(t)
       Try (2,1) 'h': node(t) has 'h' ✓ → mark '#', descend to node(h)
-        node(h).word = "oath" → add to result, null it
+        node(h).word = "oath" → add to result, None it
       Restore (2,1) = 'h'
     Restore (1,1) = 't'
   Restore (0,1) = 'a'
@@ -125,55 +125,48 @@ Result: ["eat", "oath"] ✓
 ```
 
 ## Boilerplate Template
-```java
-class Solution {
-    public List<String> findWords(char[][] board, String[] words) {
-        List<String> res = new ArrayList<>();
-        TrieNode root = new TrieNode();
-        for (String word : words)
-            buildTrie(root, word);
+```python
+class TrieNode:
+    def __init__(self):
+        self.children: dict[str, TrieNode] = {}
+        self.word: str | None = None
 
-        for (int row = 0; row < board.length; row++)
-            for (int col = 0; col < board[0].length; col++)
-                dfs(board, row, col, root, res);
 
-        return res;
-    }
+class Solution:
+    def findWords(self, board: list[list[str]], words: list[str]) -> list[str]:
+        res: list[str] = []
+        root = TrieNode()
+        for word in words:
+            self._build_trie(root, word)
 
-    private void dfs(char[][] board, int row, int col, TrieNode node, List<String> res) {
-        char ch = board[row][col];
-        if (ch == '#' || !node.children.containsKey(ch)) return;
+        for row in range(len(board)):
+            for col in range(len(board[0])):
+                self._dfs(board, row, col, root, res)
 
-        board[row][col] = '#';
-        node = node.children.get(ch);
+        return res
 
-        if (node.word != null) {
-            res.add(node.word);
-            node.word = null; // deduplicate
-        }
+    def _dfs(self, board: list[list[str]], row: int, col: int, node: TrieNode, res: list[str]) -> None:
+        ch = board[row][col]
+        if ch == "#" or ch not in node.children:
+            return
 
-        int[][] dirs = {{-1,0},{1,0},{0,-1},{0,1}};
-        for (int[] dir : dirs) {
-            int nr = row + dir[0], nc = col + dir[1];
-            if (nr < 0 || nc < 0 || nr >= board.length || nc >= board[0].length) continue;
-            dfs(board, nr, nc, node, res);
-        }
+        board[row][col] = "#"
+        node = node.children[ch]
 
-        board[row][col] = ch; // restore
-    }
+        if node.word is not None:
+            res.append(node.word)
+            node.word = None  # deduplicate
 
-    private void buildTrie(TrieNode root, String word) {
-        TrieNode node = root;
-        for (char c : word.toCharArray()) {
-            node.children.putIfAbsent(c, new TrieNode());
-            node = node.children.get(c);
-        }
-        node.word = word;
-    }
-}
+        for dr, dc in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+            nr, nc = row + dr, col + dc
+            if 0 <= nr < len(board) and 0 <= nc < len(board[0]):
+                self._dfs(board, nr, nc, node, res)
 
-class TrieNode {
-    Map<Character, TrieNode> children = new HashMap<>();
-    String word;
-}
+        board[row][col] = ch  # restore
+
+    def _build_trie(self, root: TrieNode, word: str) -> None:
+        node = root
+        for c in word:
+            node = node.children.setdefault(c, TrieNode())
+        node.word = word
 ```

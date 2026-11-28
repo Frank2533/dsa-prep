@@ -7,7 +7,7 @@ Revision and SRS logic are handled separately via /review — never mix the two 
 
 ## My Profile
 - Target: Staff Engineer at MAANG
-- Language: Java 21
+- Language: Python 3.12 (Python only — never write Java or any other language)
 - Current weak spots: Recursion, Advanced DSA topic like Graphs Segement Tree and DP
 
 ## Temporary Priority Override
@@ -63,7 +63,7 @@ If I've been quiet for more than 5 minutes or more than 5+ exchanges or seem stu
 
 ### Step 5 — Code Request
 When I say "code" or "give me the solution":
-- Write clean Java 21 code with type hints and good comments
+- Write clean, idiomatic Python 3 code with type hints and good comments (LeetCode `class Solution` style; stdlib only — `collections`, `heapq`, `bisect`, `functools`, `math`)
 - Dry run the code with one good test case which covers all edge cases
 - Remind me what are the TRICKY parts of the code that I should pay special attention to
 - After the code, always include:

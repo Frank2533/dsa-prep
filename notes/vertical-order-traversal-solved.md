@@ -18,7 +18,7 @@ Imagine taking a photo of a tree and dropping vertical curtains between columns.
 BFS gives you row order for free — you just need to track column IDs and sort ties within the same (row, col) by value.
 
 ## Approach
-Run BFS level by level. For each level, group nodes by column into a local TreeMap and sort values within each column bucket. After each level, merge into the global column map. The global TreeMap gives left-to-right column order automatically.
+Run BFS level by level. For each level, group nodes by column into a local `defaultdict(list)` and sort values within each column bucket. After each level, merge into the global column map. Sorting the global column map's keys once at the end gives left-to-right column order.
 
 ## Mental Model
 ```
@@ -62,7 +62,7 @@ return colMap.values()
 ## Watch Out For
 - `levelMap` must be **local** to each BFS iteration — shared state breaks tie-breaking
 - Sort values **before** merging into colMap, not after
-- Use `TreeMap` (not `HashMap`) for both maps to avoid manual sorting on columns
+- Python has no TreeMap — use `defaultdict(list)` and `sorted(col_map)` once at the end (or track min/max col and walk the range)
 
 ## Dry Run
 Tree: [3,9,20,null,null,15,7]
@@ -88,28 +88,24 @@ colMap after merge:
 Result: [[9],[3,15],[20],[7]] ✓
 
 ## Boilerplate Template
-```java
-// Vertical/Column-based BFS traversal template
-Map<Integer, List<Integer>> colMap = new TreeMap<>();
-Queue<NodePair> queue = new LinkedList<>();
-queue.add(new NodePair(root, 0));
+```python
+# Vertical/Column-based BFS traversal template
+col_map: dict[int, list[int]] = defaultdict(list)
+queue = deque([(root, 0)])  # (node, col)
 
-while (!queue.isEmpty()) {
-    Map<Integer, List<Integer>> levelMap = new TreeMap<>();
-    int levelSize = queue.size();
+while queue:
+    level_map: dict[int, list[int]] = defaultdict(list)
 
-    for (int i = 0; i < levelSize; i++) {
-        var curr = queue.poll();
-        levelMap.computeIfAbsent(curr.col(), k -> new ArrayList<>()).add(curr.node().val);
-        if (curr.node().left != null)  queue.add(new NodePair(curr.node().left,  curr.col() - 1));
-        if (curr.node().right != null) queue.add(new NodePair(curr.node().right, curr.col() + 1));
-    }
+    for _ in range(len(queue)):
+        node, col = queue.popleft()
+        level_map[col].append(node.val)
+        if node.left:
+            queue.append((node.left, col - 1))
+        if node.right:
+            queue.append((node.right, col + 1))
 
-    for (var entry : levelMap.entrySet()) {
-        Collections.sort(entry.getValue());
-        colMap.computeIfAbsent(entry.getKey(), k -> new ArrayList<>()).addAll(entry.getValue());
-    }
-}
+    for col, vals in level_map.items():
+        col_map[col].extend(sorted(vals))  # same row + same col → sort by value
 
-record NodePair(TreeNode node, int col) {}
+return [col_map[c] for c in sorted(col_map)]  # no TreeMap — sort the keys once at the end
 ```

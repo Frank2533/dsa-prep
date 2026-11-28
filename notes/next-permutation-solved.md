@@ -39,17 +39,17 @@ Scan from right to find `i` where `nums[i] < nums[i+1]` (first "dip"). If no suc
 
 ## Pseudocode
 ```
-// Step 1: find rightmost descent
+# Step 1: find rightmost descent
 i = n-2
 while i >= 0 AND nums[i] >= nums[i+1]: i--
 
 if i >= 0:
-    // Step 2: find smallest num > nums[i] to the right
+    # Step 2: find smallest num > nums[i] to the right
     j = n-1
     while nums[j] <= nums[i]: j--
     swap(nums[i], nums[j])
 
-// Step 3: reverse suffix [i+1..]
+# Step 3: reverse suffix [i+1..]
 reverse(nums, i+1, n-1)
 ```
 
@@ -77,32 +77,23 @@ reverse whole array: [1,2,3] ✓
 ```
 
 ## Boilerplate Template
-```java
-class Solution {
-    public void nextPermutation(int[] nums) {
-        int n = nums.length;
+```python
+class Solution:
+    def nextPermutation(self, nums: list[int]) -> None:
+        n = len(nums)
 
-        // Step 1: find rightmost descent
-        int i = n - 2;
-        while (i >= 0 && nums[i] >= nums[i + 1]) i--;
+        # Step 1: find rightmost descent
+        i = n - 2
+        while i >= 0 and nums[i] >= nums[i + 1]:
+            i -= 1
 
-        if (i >= 0) {
-            // Step 2: find rightmost element > nums[i]
-            int j = n - 1;
-            while (nums[j] <= nums[i]) j--;
-            swap(nums, i, j);
-        }
+        if i >= 0:
+            # Step 2: find rightmost element > nums[i]
+            j = n - 1
+            while nums[j] <= nums[i]:
+                j -= 1
+            nums[i], nums[j] = nums[j], nums[i]
 
-        // Step 3: reverse suffix after i
-        reverse(nums, i + 1, n - 1);
-    }
-
-    private void swap(int[] nums, int i, int j) {
-        int tmp = nums[i]; nums[i] = nums[j]; nums[j] = tmp;
-    }
-
-    private void reverse(int[] nums, int left, int right) {
-        while (left < right) swap(nums, left++, right--);
-    }
-}
+        # Step 3: reverse suffix after i (slice assignment keeps it in place)
+        nums[i + 1:] = reversed(nums[i + 1:])
 ```

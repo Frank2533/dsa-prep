@@ -39,7 +39,7 @@ Sprint = first 2 SRS review cycles after a weak solve. Announce "🏃 Sprint act
 | Stage at review | Sprint label | Mode used | Task |
 |---|---|---|---|
 | Stage 1 | Sprint Day+1 | Full | Explain core insight + approach cold. No notes, no cheatsheet. |
-| Stage 2 | Sprint Day+3 | Snippet | Write full Java boilerplate cold. No peeking at card or cheatsheet. |
+| Stage 2 | Sprint Day+3 | Snippet | Write full Python boilerplate cold. No peeking at card or cheatsheet. |
 
 - Pass (Okay or Strong) → bump Stage normally per SRS intervals.
 - Fail (Weak or Blank) → stay at same Stage, Review Date = today + 1, retry tomorrow.

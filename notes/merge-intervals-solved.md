@@ -44,9 +44,9 @@ result = [intervals[0]]
 for interval in intervals[1..]:
     last = result.last
     if interval[0] <= last[1]:
-        last[1] = max(last[1], interval[1])  // extend
+        last[1] = max(last[1], interval[1])  # extend
     else:
-        result.add(interval)                  // no overlap, new entry
+        result.append(interval)                  # no overlap, new entry
 return result
 ```
 
@@ -71,28 +71,19 @@ result = [[1,3]]
 ```
 
 ## Boilerplate Template
-```java
-import java.util.*;
+```python
+class Solution:
+    def merge(self, intervals: list[list[int]]) -> list[list[int]]:
+        intervals.sort(key=lambda x: x[0])  # sort by start
+        curr_interval = intervals[0]
+        merged_intervals = [curr_interval]
 
-class Solution {
-    public int[][] merge(int[][] intervals) {
-        Arrays.sort(intervals, (a, b) -> a[0] - b[0]); // sort by start
-        var currInterval = intervals[0];
-        List<int[]> mergedIntervals = new ArrayList<>();
-        mergedIntervals.add(currInterval);
-
-        for (var i = 1; i < intervals.length; i++) {
-            var nextInterval = intervals[i];
-            int nextStart = nextInterval[0], nextEnd = nextInterval[1];
-
-            if (currInterval[1] >= nextStart) {
-                currInterval[1] = Math.max(currInterval[1], nextEnd); // merge — read/write currInterval[1] directly, no shadow copy
-            } else {
-                currInterval = nextInterval;
-                mergedIntervals.add(currInterval);
-            }
-        }
-        return mergedIntervals.toArray(new int[0][]);
-    }
-}
+        for next_start, next_end in intervals[1:]:
+            if curr_interval[1] >= next_start:
+                # merge — mutate curr_interval[1] directly (same list object is in merged_intervals)
+                curr_interval[1] = max(curr_interval[1], next_end)
+            else:
+                curr_interval = [next_start, next_end]
+                merged_intervals.append(curr_interval)
+        return merged_intervals
 ```

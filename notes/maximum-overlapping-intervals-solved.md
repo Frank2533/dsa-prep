@@ -40,13 +40,13 @@ Sort intervals by start. Min-heap of end times. For each interval: if `heap.top 
 ## Pseudocode
 ```
 sort intervals by start
-minHeap = []  // stores end times
+minHeap = []  # stores end times
 maxOverlap = 0
 for each interval [start, end]:
     if heap not empty AND heap.top <= start:
-        heap.pop()  // free a room
+        heap.pop()  # free a room
     heap.push(end)
-    maxOverlap = max(maxOverlap, heap.size())
+    maxOverlap = max(maxOverlap, len(heap))
 return maxOverlap
 ```
 
@@ -70,21 +70,18 @@ Result: 2 ✓
 ```
 
 ## Boilerplate Template
-```java
-import java.util.*;
+```python
+import heapq
 
-class Solution {
-    public int minMeetingRooms(int[][] intervals) {
-        Arrays.sort(intervals, (a, b) -> a[0] - b[0]); // sort by start
-        PriorityQueue<Integer> minHeap = new PriorityQueue<>(); // stores end times
 
-        for (int[] interval : intervals) {
-            if (!minHeap.isEmpty() && minHeap.peek() <= interval[0]) {
-                minHeap.poll(); // free a room
-            }
-            minHeap.offer(interval[1]);
-        }
-        return minHeap.size(); // rooms still occupied = max overlaps
-    }
-}
+class Solution:
+    def minMeetingRooms(self, intervals: list[list[int]]) -> int:
+        intervals.sort(key=lambda x: x[0])  # sort by start
+        min_heap: list[int] = []            # stores end times
+
+        for start, end in intervals:
+            if min_heap and min_heap[0] <= start:
+                heapq.heappop(min_heap)     # free a room
+            heapq.heappush(min_heap, end)
+        return len(min_heap)  # rooms still occupied = max overlaps
 ```

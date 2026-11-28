@@ -36,7 +36,7 @@ Simple post-order DFS. Recurse into both children, take the max of their heights
 ## Pseudocode
 ```
 maxDepth(root):
-    if root == null: return 0
+    if root is None: return 0
     return 1 + max(maxDepth(root.left), maxDepth(root.right))
 ```
 
@@ -63,11 +63,10 @@ maxDepth(3) = 1 + max(1, 2) = 3 ✓
 ```
 
 ## Boilerplate Template
-```java
-class Solution {
-    public int maxDepth(TreeNode root) {
-        if (root == null) return 0;
-        return 1 + Math.max(maxDepth(root.left), maxDepth(root.right));
-    }
-}
+```python
+class Solution:
+    def maxDepth(self, root: TreeNode | None) -> int:
+        if not root:
+            return 0
+        return 1 + max(self.maxDepth(root.left), self.maxDepth(root.right))
 ```

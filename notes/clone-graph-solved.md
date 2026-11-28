@@ -41,17 +41,17 @@ BFS from the given node. `clones` HashMap stores `original → clone`. For each 
 
 ## Pseudocode
 ```
-if node == null: return null
+if node is None: return None
 
 clones = HashMap
-clones[node] = new Node(node.val)
+clones[node] = Node(node.val)
 queue = [node]
 
 while queue not empty:
-    cur = queue.poll()
+    cur = queue.popleft()
     for each neighbor of cur:
         if neighbor not in clones:
-            clones[neighbor] = new Node(neighbor.val)
+            clones[neighbor] = Node(neighbor.val)
             queue.add(neighbor)
         clones[cur].neighbors.add(clones[neighbor])
 
@@ -90,30 +90,25 @@ Return clone[1] ✓
 ```
 
 ## Boilerplate Template
-```java
-import java.util.*;
+```python
+from collections import deque
 
-class Solution {
-    public Node cloneGraph(Node node) {
-        if (node == null) return null;
 
-        Map<Node, Node> clones = new HashMap<>();
-        clones.put(node, new Node(node.val));
-        Queue<Node> queue = new ArrayDeque<>();
-        queue.offer(node);
+class Solution:
+    def cloneGraph(self, node: "Node | None") -> "Node | None":
+        if not node:
+            return None
 
-        while (!queue.isEmpty()) {
-            Node cur = queue.poll();
-            for (Node neighbor : cur.neighbors) {
-                if (!clones.containsKey(neighbor)) {
-                    clones.put(neighbor, new Node(neighbor.val));
-                    queue.offer(neighbor);
-                }
-                // always wire the neighbor into the current clone
-                clones.get(cur).neighbors.add(clones.get(neighbor));
-            }
-        }
-        return clones.get(node);
-    }
-}
+        clones: dict[Node, Node] = {node: Node(node.val)}
+        queue = deque([node])
+
+        while queue:
+            cur = queue.popleft()
+            for neighbor in cur.neighbors:
+                if neighbor not in clones:
+                    clones[neighbor] = Node(neighbor.val)
+                    queue.append(neighbor)
+                # always wire the neighbor into the current clone
+                clones[cur].neighbors.append(clones[neighbor])
+        return clones[node]
 ```

@@ -38,7 +38,7 @@ Build an adjacency list from the edge list. Use a min-heap seeded with the start
 build adjList from edges (both directions for undirected)
 fill distances[n] with MAX_VALUE
 distances[start] = 0
-minHeap.offer(start, 0)
+heappush(minHeap, (0, start))
 
 while heap not empty:
     poll (currNode, currDist)
@@ -50,7 +50,7 @@ while heap not empty:
             newDist = currDist + weight
             if newDist < distances[nbrNode]:
                 distances[nbrNode] = newDist
-                heap.offer(nbrNode, newDist)
+                heappush(heap, (newDist, nbrNode))
 
 return distances (MAX_VALUE → -1 for unreachable)
 ```
@@ -89,7 +89,7 @@ You must examine every edge at least once and each heap operation costs O(log V)
   - Rule: a node is only settled when *polled* — that's when you know no shorter path can arrive.
 - Distance check before offering — without it heap grows to O(E) and you get O(E log E)
 - Unreachable nodes stay at `MAX_VALUE` — return `-1` for these in the result
-- Comparator `(a, b) -> a.dist - b.dist` can overflow for large weights — use `Integer.compare(a.dist, b.dist)` to be safe
+- Heap entries must be `(dist, node)` — distance FIRST, or the heap orders by node id
 
 ## Dry Run
 Graph: n=6, edges=[[0,1,5],[0,2,3],[1,2,1],[1,3,4],[2,3,4],[2,4,5]], start=0
@@ -108,102 +108,72 @@ Result: [0, 4, 3, 7, 8, -1]
 Problem Link: https://leetcode.com/problems/network-delay-time/
 
 **Differences from base:**
-- Directed graph → one-way edges only (drop the reverse `adjList.computeIfAbsent(b, ...)` line)
-- 1-indexed nodes → `int[] distances = new int[n + 1]`
+- Directed graph → one-way edges only (drop the reverse `adj_list[b].append(...)` line)
+- 1-indexed nodes → `distances = [math.inf] * (n + 1)`
 - Return `max(distances[1..n])` — "all nodes received" = last node to be reached
 - Stale-check without visited set: `if (currTime > distances[currNode]) continue;`
 
-```java
-class Solution {
-    public int networkDelayTime(int[][] times, int n, int k) {
-        Map<Integer, List<Edge>> graph = new HashMap<>();
-        for (int[] time : times) {
-            int a = time[0], b = time[1], c = time[2];
-            graph.computeIfAbsent(a, v -> new ArrayList<>()).add(new Edge(b, c));
-        }
+```python
+class Solution:
+    def networkDelayTime(self, times: list[list[int]], n: int, k: int) -> int:
+        graph: dict[int, list[tuple[int, int]]] = defaultdict(list)
+        for a, b, c in times:
+            graph[a].append((b, c))
 
-        int[] distances = new int[n + 1];
-        Arrays.fill(distances, Integer.MAX_VALUE);
-        distances[k] = 0;
+        distances = [math.inf] * (n + 1)
+        distances[k] = 0
 
-        PriorityQueue<Edge> minHeap = new PriorityQueue<>((a, b) -> Integer.compare(a.time, b.time));
-        minHeap.offer(new Edge(k, 0));
+        min_heap = [(0, k)]  # (time, node) — time first so heap orders by it
 
-        while (!minHeap.isEmpty()) {
-            var curr = minHeap.poll();
-            int currNode = curr.node, currTime = curr.time;
-            if (currTime > distances[currNode]) continue;  // stale check — no visited set needed
+        while min_heap:
+            curr_time, curr_node = heapq.heappop(min_heap)
+            if curr_time > distances[curr_node]:
+                continue  # stale check — no visited set needed
 
-            for (var nbr : graph.getOrDefault(currNode, Collections.emptyList())) {
-                int newTime = currTime + nbr.time;
-                if (newTime < distances[nbr.node]) {
-                    distances[nbr.node] = newTime;
-                    minHeap.offer(new Edge(nbr.node, newTime));
-                }
-            }
-        }
+            for nbr, w in graph[curr_node]:
+                new_time = curr_time + w
+                if new_time < distances[nbr]:
+                    distances[nbr] = new_time
+                    heapq.heappush(min_heap, (new_time, nbr))
 
-        int max = 0;
-        for (int i = 1; i <= n; i++) {
-            if (distances[i] == Integer.MAX_VALUE) return -1;
-            max = Math.max(max, distances[i]);
-        }
-        return max;
-    }
-
-    record Edge(int node, int time) {}
-}
+        result = max(distances[1:])
+        return -1 if result == math.inf else result
 ```
 
 **Stale-check vs visited set:** Both are correct. `currTime > distances[currNode]` skips a poll if a shorter path already settled this node. The visited set does the same via explicit membership tracking. Stale-check is slightly leaner — no set allocation.
 
 ## Boiler Plate Template
 
-```java
-import java.util.*;
+```python
+import heapq
+import math
+from collections import defaultdict
 
-public class Main {
-    public static ArrayList<Integer> shortest_path(int n, ArrayList<ArrayList<Integer>> edges, int start) {
-        Map<Integer, List<Edge>> adjList = new HashMap<>();
-        for (ArrayList<Integer> edge : edges) {
-            int a = edge.get(0), b = edge.get(1), c = edge.get(2);
-            adjList.computeIfAbsent(a, k -> new ArrayList<>()).add(new Edge(b, c));
-            adjList.computeIfAbsent(b, k -> new ArrayList<>()).add(new Edge(a, c)); // remove for directed
-        }
 
-        int[] distances = new int[n];
-        Arrays.fill(distances, Integer.MAX_VALUE);
-        distances[start] = 0;
+def shortest_path(n: int, edges: list[list[int]], start: int) -> list[int]:
+    adj_list: dict[int, list[tuple[int, int]]] = defaultdict(list)
+    for a, b, c in edges:
+        adj_list[a].append((b, c))
+        adj_list[b].append((a, c))  # remove for directed
 
-        Set<Integer> visited = new HashSet<>();
-        PriorityQueue<Edge> minHeap = new PriorityQueue<>((a, b) -> Integer.compare(a.dist, b.dist));
-        minHeap.offer(new Edge(start, 0));
+    distances = [math.inf] * n
+    distances[start] = 0
 
-        while (!minHeap.isEmpty()) {
-            var curr = minHeap.poll();
-            int currNode = curr.node, currDist = curr.dist;
-            if (visited.contains(currNode)) continue;
-            visited.add(currNode);
+    visited: set[int] = set()
+    min_heap = [(0, start)]  # (dist, node)
 
-            for (var nbr : adjList.getOrDefault(currNode, Collections.emptyList())) {
-                if (!visited.contains(nbr.node)) {
-                    int newDist = currDist + nbr.dist;
-                    if (newDist < distances[nbr.node]) {
-                        distances[nbr.node] = newDist;
-                        minHeap.offer(new Edge(nbr.node, newDist));
-                    }
-                }
-            }
-        }
+    while min_heap:
+        curr_dist, curr_node = heapq.heappop(min_heap)
+        if curr_node in visited:
+            continue
+        visited.add(curr_node)
 
-        ArrayList<Integer> res = new ArrayList<>();
-        for (int d : distances) res.add(d == Integer.MAX_VALUE ? -1 : d);
-        return res;
-    }
-}
+        for nbr, w in adj_list[curr_node]:
+            if nbr not in visited:
+                new_dist = curr_dist + w
+                if new_dist < distances[nbr]:
+                    distances[nbr] = new_dist
+                    heapq.heappush(min_heap, (new_dist, nbr))
 
-class Edge {
-    int node, dist;
-    Edge(int node, int dist) { this.node = node; this.dist = dist; }
-}
+    return [-1 if d == math.inf else d for d in distances]
 ```

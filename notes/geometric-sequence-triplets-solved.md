@@ -74,24 +74,14 @@ Result: 2 ✓ (triplets: [1,2,4] and [2,4,8])
 ```
 
 ## Boilerplate Template
-```java
-import java.util.*;
-
-class Solution {
-    public int countTriplets(int[] arr, int r) {
-        Arrays.sort(arr);
-        int count = 0;
-        for (int j = 1; j < arr.length - 1; j++) {
-            int leftCount = 0, rightCount = 0;
-            for (int i = 0; i < j; i++) {
-                if (arr[j] % arr[i] == 0 && arr[j] / arr[i] == r) leftCount++;
-            }
-            for (int k = j + 1; k < arr.length; k++) {
-                if (arr[k] % arr[j] == 0 && arr[k] / arr[j] == r) rightCount++;
-            }
-            count += leftCount * rightCount;
-        }
-        return count;
-    }
-}
+```python
+class Solution:
+    def countTriplets(self, arr: list[int], r: int) -> int:
+        arr.sort()
+        count = 0
+        for j in range(1, len(arr) - 1):
+            left_count = sum(1 for i in range(j) if arr[j] % arr[i] == 0 and arr[j] // arr[i] == r)
+            right_count = sum(1 for k in range(j + 1, len(arr)) if arr[k] % arr[j] == 0 and arr[k] // arr[j] == r)
+            count += left_count * right_count
+        return count
 ```

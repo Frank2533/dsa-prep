@@ -101,40 +101,33 @@ INF  -1  INF  -1
 ```
 
 ## Boilerplate Template
-```java
-import java.util.*;
+```python
+from collections import deque
 
-class Solution {
-    public void multiSourceBFS(int[][] grid) {
-        int rows = grid.length, cols = grid[0].length;
-        int SOURCE = 0, BLOCKED = -1, UNVISITED = Integer.MAX_VALUE;
 
-        Queue<int[]> queue = new LinkedList<>();
+class Solution:
+    def multiSourceBFS(self, grid: list[list[int]]) -> None:
+        rows, cols = len(grid), len(grid[0])
+        SOURCE, BLOCKED, UNVISITED = 0, -1, 2**31 - 1  # LeetCode's INF value
 
-        // Step 1: Add all sources
-        for (int r = 0; r < rows; r++) {
-            for (int c = 0; c < cols; c++) {
-                if (grid[r][c] == SOURCE)
-                    queue.add(new int[]{r, c});
-            }
-        }
+        queue: deque[tuple[int, int]] = deque()
 
-        // Step 2: BFS outward
-        int[][] directions = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
-        while (!queue.isEmpty()) {
-            int[] curr = queue.poll();
-            int r = curr[0], c = curr[1];
+        # Step 1: Add all sources
+        for r in range(rows):
+            for c in range(cols):
+                if grid[r][c] == SOURCE:
+                    queue.append((r, c))
 
-            for (int[] dir : directions) {
-                int nr = r + dir[0], nc = c + dir[1];
-                if (nr < 0 || nc < 0 || nr >= rows || nc >= cols)
-                    continue;
-                if (grid[nr][nc] != UNVISITED)
-                    continue;
-                grid[nr][nc] = grid[r][c] + 1;
-                queue.add(new int[]{nr, nc});
-            }
-        }
-    }
-}
+        # Step 2: BFS outward
+        directions = ((-1, 0), (1, 0), (0, -1), (0, 1))
+        while queue:
+            r, c = queue.popleft()
+            for dr, dc in directions:
+                nr, nc = r + dr, c + dc
+                if not (0 <= nr < rows and 0 <= nc < cols):
+                    continue
+                if grid[nr][nc] != UNVISITED:
+                    continue
+                grid[nr][nc] = grid[r][c] + 1
+                queue.append((nr, nc))
 ```

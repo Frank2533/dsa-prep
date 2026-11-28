@@ -47,7 +47,7 @@ return maxArea
 
 dfs(r, c):
     if out-of-bounds OR grid[r][c] != 1: return 0
-    grid[r][c] = 0  // mark visited
+    grid[r][c] = 0  # mark visited
     return 1 + dfs(r+1,c) + dfs(r-1,c) + dfs(r,c+1) + dfs(r,c-1)
 ```
 
@@ -71,40 +71,30 @@ Area = 5. maxArea = 5 ✓
 ```
 
 ## Boilerplate Template
-```java
-class Solution {
-    public int maxAreaOfIsland(int[][] grid) {
-        int rowLength = grid.length, colLength = grid[0].length, maxArea = 0;
+```python
+class Solution:
+    def maxAreaOfIsland(self, grid: list[list[int]]) -> int:
+        rows, cols = len(grid), len(grid[0])
+        directions = ((-1, 0), (1, 0), (0, -1), (0, 1))
 
-        for(var row = 0; row < rowLength; row++) {
-            for(var col = 0; col < colLength; col++)
-                if(grid[row][col] == 1) { // if we found a land cell, form and island by finding connected neighbors
-                    var area = dfs(grid, row, col);
-                    maxArea = Math.max(maxArea, area);
-                }
-        }
-        return maxArea;
-    }
+        def dfs(row: int, col: int) -> int:
+            if not (0 <= row < rows and 0 <= col < cols):  # boundary check
+                return 0
+            if grid[row][col] != 1:  # not an unvisited land cell
+                return 0
 
-    private int dfs(int[][] grid, int row, int col) {
-        if(grid[row][col] != 1) // if its not a land cell return
-            return 0;
-        
-        grid[row][col] = -1; // mark the land cell to be visited, so that we don't recount it
-        
-        int areaSoFar = 1; // current cell area wih only one cell it will aways be 1
-       
-       // calculate the area by adding all land cells from all directions 
-       int[][] directions = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
-        for(int[] dir : directions) {
-            int nr = row + dir[0], nc = col + dir[1];
-            
-            if(nr < 0 || nc < 0 || nr >= grid.length || nc >= grid[0].length) // Boudary check
-                continue;
-            
-            areaSoFar += dfs(grid, nr, nc);  
-        }
-        return areaSoFar;
-    }
-}
+            grid[row][col] = -1  # mark visited so we don't recount it
+
+            area_so_far = 1  # current cell
+            # add all land cells reachable in every direction
+            for dr, dc in directions:
+                area_so_far += dfs(row + dr, col + dc)
+            return area_so_far
+
+        max_area = 0
+        for row in range(rows):
+            for col in range(cols):
+                if grid[row][col] == 1:  # found land → measure its island
+                    max_area = max(max_area, dfs(row, col))
+        return max_area
 ```

@@ -45,7 +45,7 @@ Focus on:
 - Deleting or correcting contradicted facts — if a problem's stage has advanced, update it
 
 Do NOT save:
-- Code patterns or Java implementation details — those live in the notes files
+- Code patterns or Python implementation details — those live in the notes files
 - Individual problem solutions — those are in `notes/*-solved.md`
 - Ephemeral session state or in-progress work
 

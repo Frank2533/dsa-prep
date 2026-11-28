@@ -77,40 +77,34 @@ Return 4 ✓
 ```
 
 ## Boilerplate Template
-```java
-import java.util.*;
+```python
+from collections import deque
 
-class Solution {
-    public int orangesRotting(int[][] grid) {
-        int rows = grid.length, cols = grid[0].length;
-        Queue<int[]> queue = new LinkedList<>();
-        int fresh = 0;
 
-        for (int r = 0; r < rows; r++) {
-            for (int c = 0; c < cols; c++) {
-                if (grid[r][c] == 2) queue.offer(new int[]{r, c});
-                if (grid[r][c] == 1) fresh++;
-            }
-        }
+class Solution:
+    def orangesRotting(self, grid: list[list[int]]) -> int:
+        rows, cols = len(grid), len(grid[0])
+        queue: deque[tuple[int, int]] = deque()
+        fresh = 0
 
-        int minutes = 0;
-        int[][] dirs = {{1,0},{-1,0},{0,1},{0,-1}};
-        while (!queue.isEmpty() && fresh > 0) {
-            int size = queue.size();
-            for (int i = 0; i < size; i++) {
-                int[] cell = queue.poll();
-                for (int[] d : dirs) {
-                    int nr = cell[0] + d[0], nc = cell[1] + d[1];
-                    if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && grid[nr][nc] == 1) {
-                        grid[nr][nc] = 2;
-                        fresh--;
-                        queue.offer(new int[]{nr, nc});
-                    }
-                }
-            }
-            minutes++;
-        }
-        return fresh == 0 ? minutes : -1;
-    }
-}
+        for r in range(rows):
+            for c in range(cols):
+                if grid[r][c] == 2:
+                    queue.append((r, c))
+                elif grid[r][c] == 1:
+                    fresh += 1
+
+        minutes = 0
+        dirs = ((1, 0), (-1, 0), (0, 1), (0, -1))
+        while queue and fresh > 0:
+            for _ in range(len(queue)):
+                r, c = queue.popleft()
+                for dr, dc in dirs:
+                    nr, nc = r + dr, c + dc
+                    if 0 <= nr < rows and 0 <= nc < cols and grid[nr][nc] == 1:
+                        grid[nr][nc] = 2
+                        fresh -= 1
+                        queue.append((nr, nc))
+            minutes += 1
+        return minutes if fresh == 0 else -1
 ```

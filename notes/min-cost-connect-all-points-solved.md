@@ -96,7 +96,7 @@ Must compare all O(n²) pairs at least once; Prim's with a key[] array (no heap)
 ## Watch Out For
 - `curr.node` is an index — use `points[curr.node][0]` for x, `points[curr.node][1]` for y
 - Visited check inside inner loop must be on `j`, not `curr.node`
-- Two separate `Math.abs()` calls for Manhattan distance — one `Math.abs(dx + dy)` is wrong
+- Two separate `abs()` calls for Manhattan distance — one `abs(dx + dy)` is wrong
 - Space is O(n²), not O(n) — heap accumulates up to n² entries
 
 ## Dry Run
@@ -128,30 +128,26 @@ connected(5) == n(5) → return 20 ✅
 
 ## Boilerplate Template
 
-```java
-// Prim's MST — implicit graph (compute neighbors on the fly)
-int n = points.length, total = 0, connected = 0;
+```python
+# Prim's MST — implicit graph (compute neighbors on the fly)
+n = len(points)
+total = connected = 0
 
-PriorityQueue<PointCost> minHeap = new PriorityQueue<>(Comparator.comparingInt(a -> a.cost));
-minHeap.offer(new PointCost(0, 0));
+min_heap = [(0, 0)]  # (cost, node) — cost first so heap orders by it
+visited: set[int] = set()
+while min_heap:
+    cost, node = heapq.heappop(min_heap)
+    if node in visited:
+        continue
+    visited.add(node)
+    total += cost
+    connected += 1
 
-Set<Integer> visited = new HashSet<>();
-while (!minHeap.isEmpty()) {
-    var curr = minHeap.poll();
-    if (visited.contains(curr.node)) continue;
-    visited.add(curr.node);
-    total += curr.cost;
-    connected++;
-
-    for (int j = 0; j < n; j++) {
-        if (!visited.contains(j)) {
-            int dist = Math.abs(points[curr.node][0] - points[j][0])
-                     + Math.abs(points[curr.node][1] - points[j][1]);
-            minHeap.offer(new PointCost(j, dist));
-        }
-    }
-}
-return connected == n ? total : -1;
-
-record PointCost(int node, int cost) {}
+    x1, y1 = points[node]
+    for j in range(n):
+        if j not in visited:
+            x2, y2 = points[j]
+            dist = abs(x1 - x2) + abs(y1 - y2)
+            heapq.heappush(min_heap, (dist, j))
+return total if connected == n else -1
 ```

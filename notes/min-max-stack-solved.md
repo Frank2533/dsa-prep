@@ -62,10 +62,10 @@ popMax():
   max = getMax()
   temp = empty stack
   while mainStack.peek() != max:
-    temp.push(pop())          // pop() syncs both stacks
-  pop()                       // remove the max from both stacks
+    temp.push(pop())          # pop() syncs both stacks
+  pop()                       # remove the max from both stacks
   while temp not empty:
-    push(temp.pop())          // push() re-syncs minMaxStack
+    push(temp.pop())          # push() re-syncs minMaxStack
   return max
 ```
 
@@ -74,7 +74,7 @@ popMax():
 - Space: O(n) — parallel minMaxStack grows with every push
 
 ## Watch Out For
-- `mainStack.peek() != max` → use `.equals(max)` — Integer reference equality breaks for values outside [-128, 127]
+- Compare values with `==` / `!=`, never `is` — `is` checks identity and breaks for ints outside the small-int cache [-5, 256]
 - In `popMax()` restore loop, call `push()` not `mainStack.push()` — otherwise `minMaxStack` goes out of sync
 - `peekMax()` doesn't exist — use `getMax()`
 
@@ -99,62 +99,46 @@ popMax():
 ```
 
 ## Boilerplate Template
-```java
-import java.util.*;
+```python
+class MinMaxStack:
+    def __init__(self):
+        self.main_stack: list[int] = []
+        self.min_max_stack: list[tuple[int, int]] = []  # (min, max) snapshot per push
 
-class MinMaxStack {
-    Stack<Integer> mainStack = new Stack<>();
-    Stack<Map<String, Integer>> minMaxStack = new Stack<>();
+    def peek(self) -> int:
+        return self.main_stack[-1]
 
-    public int peek() {
-        return mainStack.peek();
-    }
+    def pop(self) -> int:
+        self.min_max_stack.pop()
+        return self.main_stack.pop()
 
-    public int pop() {
-        minMaxStack.pop();
-        return mainStack.pop();
-    }
+    def push(self, number: int) -> None:
+        self.main_stack.append(number)
+        self._update_min_max(number)
 
-    public void push(Integer number) {
-        mainStack.push(number);
-        updateMinMax(number);
-    }
+    def _update_min_max(self, val: int) -> None:
+        if not self.min_max_stack:
+            self.min_max_stack.append((val, val))
+        else:
+            last_min, last_max = self.min_max_stack[-1]
+            self.min_max_stack.append((min(last_min, val), max(last_max, val)))
 
-    private void updateMinMax(int val) {
-        Map<String, Integer> entry = new HashMap<>();
-        if (minMaxStack.isEmpty()) {
-            entry.put("min", val);
-            entry.put("max", val);
-        } else {
-            Map<String, Integer> last = minMaxStack.peek();
-            entry.put("min", Math.min(last.get("min"), val));
-            entry.put("max", Math.max(last.get("max"), val));
-        }
-        minMaxStack.push(entry);
-    }
+    def getMin(self) -> int:
+        return self.min_max_stack[-1][0]
 
-    public int getMin() {
-        return minMaxStack.peek().get("min");
-    }
+    def getMax(self) -> int:
+        return self.min_max_stack[-1][1]
 
-    public int getMax() {
-        return minMaxStack.peek().get("max");
-    }
+    def popMax(self) -> int:
+        max_val = self.getMax()
+        temp: list[int] = []
 
-    public int popMax() {
-        int max = getMax();
-        Stack<Integer> temp = new Stack<>();
+        while self.main_stack[-1] != max_val:
+            temp.append(self.pop())  # pop() keeps both stacks in sync
+        self.pop()  # remove the max from both stacks
 
-        while (!mainStack.peek().equals(max)) {
-            temp.push(pop()); // pop() keeps both stacks in sync
-        }
-        pop(); // remove the max from both stacks
+        while temp:
+            self.push(temp.pop())  # push() re-syncs min_max_stack
 
-        while (!temp.isEmpty()) {
-            push(temp.pop()); // push() re-syncs minMaxStack
-        }
-
-        return max;
-    }
-}
+        return max_val
 ```

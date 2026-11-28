@@ -41,8 +41,8 @@ map = {}
 shouldPrint(timestamp, message):
     if message not in map OR timestamp - map[message] >= 10:
         map[message] = timestamp
-        return true
-    return false
+        return True
+    return False
 ```
 
 ## Complexity
@@ -55,25 +55,21 @@ shouldPrint(timestamp, message):
 
 ## Dry Run
 ```
-shouldPrint(1, "foo")  → not in map → map{foo:1}  → true
-shouldPrint(2, "bar")  → not in map → map{bar:2}  → true
-shouldPrint(3, "foo")  → 3-1=2 < 10 → false
-shouldPrint(11, "foo") → 11-1=10 >= 10 → map{foo:11} → true ✓
+shouldPrint(1, "foo")  → not in map → map{foo:1}  → True
+shouldPrint(2, "bar")  → not in map → map{bar:2}  → True
+shouldPrint(3, "foo")  → 3-1=2 < 10 → False
+shouldPrint(11, "foo") → 11-1=10 >= 10 → map{foo:11} → True ✓
 ```
 
 ## Boilerplate Template
-```java
-import java.util.*;
+```python
+class Logger:
+    def __init__(self):
+        self.last_seen: dict[str, int] = {}
 
-class Logger {
-    private final Map<String, Integer> lastSeen = new HashMap<>();
-
-    public boolean shouldPrintMessage(int timestamp, String message) {
-        if (!lastSeen.containsKey(message) || timestamp - lastSeen.get(message) >= 10) {
-            lastSeen.put(message, timestamp);
-            return true;
-        }
-        return false;
-    }
-}
+    def shouldPrintMessage(self, timestamp: int, message: str) -> bool:
+        if message not in self.last_seen or timestamp - self.last_seen[message] >= 10:
+            self.last_seen[message] = timestamp
+            return True
+        return False
 ```

@@ -39,9 +39,9 @@ Helper `isMirror(p, q)`: both null → true; one null → false; values differ �
 isSymmetric(root): return isMirror(root.left, root.right)
 
 isMirror(p, q):
-    if p == null AND q == null: return true
-    if p == null OR q == null: return false
-    if p.val != q.val: return false
+    if p is None AND q is None: return True
+    if p is None OR q is None: return False
+    if p.val != q.val: return False
     return isMirror(p.left, q.right) AND isMirror(p.right, q.left)
 ```
 
@@ -62,23 +62,23 @@ isMirror(p, q):
 3  4 4  3
 
 isMirror(2,2): 2==2 ✓ → isMirror(3,3) AND isMirror(4,4)
-isMirror(3,3): both leaves, equal → true
-isMirror(4,4): both leaves, equal → true
-Result: true ✓
+isMirror(3,3): both leaves, equal → True
+isMirror(4,4): both leaves, equal → True
+Result: True ✓
 ```
 
 ## Boilerplate Template
-```java
-class Solution {
-    public boolean isSymmetric(TreeNode root) {
-        return isMirror(root.left, root.right);
-    }
+```python
+class Solution:
+    def isSymmetric(self, root: TreeNode | None) -> bool:
+        return self._is_mirror(root.left, root.right)
 
-    private boolean isMirror(TreeNode p, TreeNode q) {
-        if (p == null && q == null) return true;
-        if (p == null || q == null) return false;
-        if (p.val != q.val) return false;
-        return isMirror(p.left, q.right) && isMirror(p.right, q.left);
-    }
-}
+    def _is_mirror(self, p: TreeNode | None, q: TreeNode | None) -> bool:
+        if not p and not q:
+            return True
+        if not p or not q:
+            return False
+        if p.val != q.val:
+            return False
+        return self._is_mirror(p.left, q.right) and self._is_mirror(p.right, q.left)
 ```

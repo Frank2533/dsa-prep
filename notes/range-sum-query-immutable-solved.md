@@ -58,24 +58,18 @@ sumRange(2,5) = prefix[6] - prefix[2] = −3 − (−2) = −1 ✓
 ```
 
 ## Boilerplate Template
-```java
-class NumArray {
-    
-    List<Integer> prefixSums;
+```python
+class NumArray:
+    def __init__(self, nums: list[int]):
+        self.prefix_sums = [nums[0]]  # first element seeds the prefix sums
 
-    public NumArray(int[] nums) {
-        this.prefixSums = new ArrayList<>();
-        prefixSums.add(nums[0]); // Add the first element to thev prefix sums array
+        # each entry = previous prefix + current element
+        for i in range(1, len(nums)):
+            self.prefix_sums.append(self.prefix_sums[i - 1] + nums[i])
 
-        // loop from index 1 to n add i - 1 to i, example prefixSums.get(1 - 1) + nums[1]
-        for(var i = 1; i < nums.length; i++) prefixSums.add(prefixSums.get(i - 1)+ nums[i]);
-    }
-    
-    public int sumRange(int left, int right) {
-        if(left == 0) // if the range starts from 0 always take the right
-            return prefixSums.get(right);
-        // if range is greater than 0 the right - (left - 1), left -1 is done to include the left range
-        return prefixSums.get(right) - prefixSums.get(left - 1);
-    }
-}
+    def sumRange(self, left: int, right: int) -> int:
+        if left == 0:  # range starts at 0 → the prefix IS the answer
+            return self.prefix_sums[right]
+        # subtract everything before left (left - 1) to keep left inclusive
+        return self.prefix_sums[right] - self.prefix_sums[left - 1]
 ```

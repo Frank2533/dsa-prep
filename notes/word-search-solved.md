@@ -27,7 +27,7 @@ For each cell in the board, launch a DFS that matches the word character by char
 ┌─────────────────────────────┬────────────────────────────────────────────────────────────┐
 │ Decision                    │ Why                                                        │
 ├─────────────────────────────┼────────────────────────────────────────────────────────────┤
-│ index == word.length()      │ Must come BEFORE bounds check — completing the word        │
+│ index == len(word)          │ Must come BEFORE bounds check — completing the word        │
 │ check comes first           │ doesn't require a valid next cell; base case must fire     │
 │                             │ before OOB access would crash                              │
 ├─────────────────────────────┼────────────────────────────────────────────────────────────┤
@@ -51,13 +51,13 @@ For each cell in the board, launch a DFS that matches the word character by char
 ## Pseudocode
 ```
 for each cell (r, c) in board:
-    if dfs(r, c, index=0): return true
-return false
+    if dfs(r, c, index=0): return True
+return False
 
 dfs(row, col, index):
-    if index == word.length: return true        ← base case: word complete
-    if OOB: return false                        ← guard before board access
-    if board[row][col] != word[index]: return false   ← mismatch (also catches '#')
+    if index == word.length: return True        ← base case: word complete
+    if OOB: return False                        ← guard before board access
+    if board[row][col] != word[index]: return False   ← mismatch (also catches '#')
 
     temp = board[row][col]
     board[row][col] = '#'                       ← mark visited
@@ -65,10 +65,10 @@ dfs(row, col, index):
     for each direction (nr, nc):
         if dfs(nr, nc, index + 1):
             board[row][col] = temp              ← restore before returning
-            return true
+            return True
 
     board[row][col] = temp                      ← restore on failure
-    return false
+    return False
 ```
 
 ## Complexity
@@ -76,9 +76,9 @@ dfs(row, col, index):
 - Space: O(L) — recursion stack depth equals word length (no extra visited array needed)
 
 ## Watch Out For
-- `index == word.length()` MUST come before the bounds check (Style A) — if bounds is first, single-char words like `[['a']], "a"` return false because the last-char recursive call (index=1) has OOB coords and never reaches the base case
+- `index == len(word)` MUST come before the bounds check (Style A) — if bounds is first, single-char words like `[['a']], "a"` return false because the last-char recursive call (index=1) has OOB coords and never reaches the base case
 - Restore board BEFORE returning true, not just on failure — easy to forget
-- If you move bounds check inside the loop (Style B), you must add `if (index == word.length() - 1) return true` after marking visited, or the terminal case is never reached
+- If you move bounds check inside the loop (Style B), you must add `if index == len(word) - 1: return True` after marking visited, or the terminal case is never reached
 
 ## Dry Run
 ```
@@ -99,48 +99,41 @@ Start: dfs(0,0,'A', index=0)
                   'E' == 'E' ✓ → mark '#'
                   → dfs(2,1,'D', index=5)
                       'D' == 'D' ✓ → mark '#'
-                      → index+1 == 6 == word.length() → return true ✓
-                  ← restore 'D', return true
-              ← restore 'E', return true
-          ← restore 'C'[1,2], return true
-      ← restore 'C'[0,2], return true
-  ← restore 'B', return true
-← restore 'A', return true
+                      → index+1 == 6 == len(word) → return True ✓
+                  ← restore 'D', return True
+              ← restore 'E', return True
+          ← restore 'C'[1,2], return True
+      ← restore 'C'[0,2], return True
+  ← restore 'B', return True
+← restore 'A', return True
 
 Path traced: [0,0]→[0,1]→[0,2]→[1,2]→[2,2]→[2,1]
 ```
 
 ## Boilerplate Template
-```java
-// Matrix DFS + Backtracking Template
-class Solution {
-    public boolean exist(char[][] board, String word) {
-        int rows = board.length, cols = board[0].length;
-        for (int r = 0; r < rows; r++)
-            for (int c = 0; c < cols; c++)
-                if (dfs(board, word, r, c, 0)) return true;
-        return false;
-    }
+```python
+# Matrix DFS + Backtracking Template
+class Solution:
+    def exist(self, board: list[list[str]], word: str) -> bool:
+        rows, cols = len(board), len(board[0])
+        return any(self._dfs(board, word, r, c, 0) for r in range(rows) for c in range(cols))
 
-    private boolean dfs(char[][] board, String word, int row, int col, int index) {
-        if (index == word.length()) return true;                                      // ← base case FIRST
-        if (row < 0 || col < 0 || row >= board.length || col >= board[0].length)     // ← then bounds
-            return false;
-        if (board[row][col] != word.charAt(index)) return false;                      // ← then mismatch
+    def _dfs(self, board: list[list[str]], word: str, row: int, col: int, index: int) -> bool:
+        if index == len(word):
+            return True                                                    # ← base case FIRST
+        if not (0 <= row < len(board) and 0 <= col < len(board[0])):
+            return False                                                   # ← then bounds
+        if board[row][col] != word[index]:
+            return False                                                   # ← then mismatch
 
-        char temp = board[row][col];
-        board[row][col] = '#';                                                         // ← mark visited
+        temp = board[row][col]
+        board[row][col] = "#"                                              # ← mark visited
 
-        int[][] dirs = {{1,0},{-1,0},{0,1},{0,-1}};
-        for (int[] dir : dirs) {
-            if (dfs(board, word, row + dir[0], col + dir[1], index + 1)) {
-                board[row][col] = temp;                                                // ← restore before true
-                return true;
-            }
-        }
+        for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            if self._dfs(board, word, row + dr, col + dc, index + 1):
+                board[row][col] = temp                                     # ← restore before True
+                return True
 
-        board[row][col] = temp;                                                        // ← restore on false
-        return false;
-    }
-}
+        board[row][col] = temp                                             # ← restore on False
+        return False
 ```

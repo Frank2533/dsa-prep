@@ -68,7 +68,7 @@ dfs(node):
 
 ## Watch Out For
 - Nodes are 0-indexed (0 to n-1), not 1 to n
-- Isolated nodes never appear in edges — handle them or adjList.get() throws NPE
+- Isolated nodes never appear in edges — handle them or `adj_list[node]` on a plain dict raises KeyError (defaultdict avoids it)
 - Component count lives in the OUTER loop, not inside dfs
 - Check `visited` before lazy-init to avoid unnecessary work
 
@@ -96,35 +96,27 @@ Answer: 2 ✅
 ```
 
 ## Boilerplate Template
-```java
-import java.util.*;
+```python
+class Solution:
+    def countComponents(self, n: int, edges: list[list[int]]) -> int:
+        adj_list: dict[int, list[int]] = defaultdict(list)
+        for a, b in edges:
+            adj_list[a].append(b)
+            adj_list[b].append(a)
 
-class Solution {
-    public int countComponents(int n, int[][] edges) {
-        Map<Integer, List<Integer>> adjList = new HashMap<>();
-        for(int[] edge : edges) {
-            int a = edge[0], b = edge[1];
-            adjList.computeIfAbsent(a, k -> new ArrayList<>()).add(b);
-            adjList.computeIfAbsent(b, k -> new ArrayList<>()).add(a);
-        }
+        visited: set[int] = set()
 
-        Set<Integer> visited = new HashSet<>();
-        var comp = 0;
-        for(var i = 0; i < n; i++) {
-            if(!visited.contains(i)) {
-                dfs(i, visited, adjList);
-                comp++;
-            }
-        }
-        return comp;
-    }
+        def dfs(node: int) -> None:
+            if node in visited:
+                return
+            visited.add(node)
+            for nbr in adj_list[node]:
+                dfs(nbr)
 
-    private void dfs(int node, Set<Integer> visited, Map<Integer, List<Integer>> adjList) {
-        if(visited.contains(node)) return;
-        visited.add(node);
-        for(int nbr : adjList.getOrDefault(node, Collections.emptyList())) {
-            dfs(nbr, visited, adjList);
-        }
-    }
-}
+        comp = 0
+        for i in range(n):
+            if i not in visited:
+                dfs(i)
+                comp += 1
+        return comp
 ```

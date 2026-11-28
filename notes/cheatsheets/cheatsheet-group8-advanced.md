@@ -25,68 +25,58 @@ Heap (Group 2)
 ## ── TRIE ────────────────────────────────────────────────────────────────────
 # Real world: phone autocomplete — each character is a branch, words end with a flag.
 
-```java
-class TrieNode {
-    TrieNode[] children = new TrieNode[26];
-    boolean isEnd = false;
-}
+```python
+class TrieNode:
+    __slots__ = ("children", "is_end")
 
-class Trie {
-    TrieNode root = new TrieNode();
+    def __init__(self):
+        self.children: dict[str, TrieNode] = {}      # dict instead of [None] * 26 — idiomatic in Python
+        self.is_end = False
 
-    void insert(String word) {
-        TrieNode node = root;
-        for (char c : word.toCharArray()) {
-            int idx = c - 'a';
-            if (node.children[idx] == null) node.children[idx] = new TrieNode();
-            node = node.children[idx];
-        }
-        node.isEnd = true;
-    }
 
-    boolean search(String word) {
-        TrieNode node = root;
-        for (char c : word.toCharArray()) {
-            int idx = c - 'a';
-            if (node.children[idx] == null) return false;
-            node = node.children[idx];
-        }
-        return node.isEnd;                              // must be end of a word
-    }
+class Trie:
+    def __init__(self):
+        self.root = TrieNode()
 
-    boolean startsWith(String prefix) {
-        TrieNode node = root;
-        for (char c : prefix.toCharArray()) {
-            int idx = c - 'a';
-            if (node.children[idx] == null) return false;
-            node = node.children[idx];
-        }
-        return true;                                    // just needs to exist, no isEnd check
-    }
-}
+    def insert(self, word: str) -> None:
+        node = self.root
+        for c in word:
+            node = node.children.setdefault(c, TrieNode())
+        node.is_end = True
+
+    def _walk(self, s: str) -> TrieNode | None:
+        node = self.root
+        for c in s:
+            if c not in node.children:
+                return None
+            node = node.children[c]
+        return node
+
+    def search(self, word: str) -> bool:
+        node = self._walk(word)
+        return node is not None and node.is_end      # must be end of a word
+
+    def startsWith(self, prefix: str) -> bool:
+        return self._walk(prefix) is not None        # just needs to exist, no is_end check
 ```
 
-⚠️ Watch out: `search` checks `node.isEnd`. `startsWith` does NOT. Mixing these up is the most common Trie bug under pressure.
+⚠️ Watch out: `search` checks `node.is_end`. `startsWith` does NOT. Mixing these up is the most common Trie bug under pressure.
 
 ---
 
 ## ── TRIE WITH WILDCARD (DFS) ────────────────────────────────────────────────
 # Use when: search with '.' wildcard that matches any character.
 
-```java
-boolean searchWithWildcard(String word, int idx, TrieNode node) {
-    if (idx == word.length()) return node.isEnd;
-    char c = word.charAt(idx);
-    if (c == '.') {
-        for (TrieNode child : node.children) {
-            if (child != null && searchWithWildcard(word, idx + 1, child)) return true;
-        }
-        return false;
-    } else {
-        TrieNode next = node.children[c - 'a'];
-        return next != null && searchWithWildcard(word, idx + 1, next);
-    }
-}
+```python
+def search_with_wildcard(word: str, idx: int, node: TrieNode) -> bool:
+    if idx == len(word):
+        return node.is_end
+    c = word[idx]
+    if c == ".":
+        return any(search_with_wildcard(word, idx + 1, child)
+                   for child in node.children.values())
+    nxt = node.children.get(c)
+    return nxt is not None and search_with_wildcard(word, idx + 1, nxt)
 ```
 
 ---
@@ -94,62 +84,65 @@ boolean searchWithWildcard(String word, int idx, TrieNode node) {
 ## ── HEAP DESIGN (from scratch) ──────────────────────────────────────────────
 # Real world: a self-organizing pile — the smallest always floats to the top.
 
-```java
-class MinHeap {
-    int[] heap;
-    int size;
+```python
+class MinHeap:
+    """0-indexed: parent = (i - 1) // 2, children = 2i + 1, 2i + 2."""
 
-    MinHeap(int capacity) { heap = new int[capacity + 1]; size = 0; }
+    def __init__(self, arr: list[int] | None = None):
+        self.heap: list[int] = []
+        if arr:
+            self.build_heap(arr)
 
-    void insert(int val) {
-        heap[++size] = val;
-        siftUp(size);
-    }
+    def insert(self, val: int) -> None:
+        self.heap.append(val)
+        self._sift_up(len(self.heap) - 1)
 
-    int poll() {
-        int min = heap[1];
-        heap[1] = heap[size--];
-        siftDown(1);
-        return min;
-    }
+    def poll(self) -> int:
+        h = self.heap
+        h[0], h[-1] = h[-1], h[0]                    # move last to root
+        smallest = h.pop()
+        if h:
+            self._sift_down(0)
+        return smallest
 
-    // Build heap from array — O(n) using sift-down from last parent
-    void buildHeap(int[] arr) {
-        size = arr.length;
-        System.arraycopy(arr, 0, heap, 1, size);
-        for (int i = size / 2; i >= 1; i--) siftDown(i);  // start from last parent
-    }
+    def peek(self) -> int:
+        return self.heap[0]
 
-    void siftUp(int i) {
-        while (i > 1 && heap[i] < heap[i / 2]) {
-            swap(i, i / 2);
-            i /= 2;
-        }
-    }
+    # Build heap from array — O(n) using sift-down from last parent
+    def build_heap(self, arr: list[int]) -> None:
+        self.heap = arr[:]
+        for i in range(len(self.heap) // 2 - 1, -1, -1):  # start from last parent
+            self._sift_down(i)
 
-    void siftDown(int i) {
-        while (2 * i <= size) {
-            int child = 2 * i;                              // left child
-            if (child < size && heap[child + 1] < heap[child]) child++;  // pick smaller child
-            if (heap[i] <= heap[child]) break;
-            swap(i, child);
-            i = child;
-        }
-    }
+    def _sift_up(self, i: int) -> None:
+        h = self.heap
+        while i > 0 and h[i] < h[(i - 1) // 2]:
+            parent = (i - 1) // 2
+            h[i], h[parent] = h[parent], h[i]
+            i = parent
 
-    void swap(int a, int b) { int tmp = heap[a]; heap[a] = heap[b]; heap[b] = tmp; }
-}
+    def _sift_down(self, i: int) -> None:
+        h, n = self.heap, len(self.heap)
+        while 2 * i + 1 < n:
+            child = 2 * i + 1                        # left child
+            if child + 1 < n and h[child + 1] < h[child]:
+                child += 1                           # pick smaller child
+            if h[i] <= h[child]:
+                break
+            h[i], h[child] = h[child], h[i]
+            i = child
 ```
 
-⚠️ Watch out: `buildHeap` starts sift-down from `size / 2` (last parent), NOT from the last element. Going bottom-up with sift-down is O(n). Going top-down with sift-up is O(n log n).
+⚠️ Watch out: `build_heap` starts sift-down from `n // 2 - 1` (last parent, 0-indexed), NOT from the last element. Going bottom-up with sift-down is O(n). Going top-down with sift-up is O(n log n).
+⚠️ 0-indexed vs 1-indexed formulas: pick one and stick to it. 0-indexed: parent `(i-1)//2`, kids `2i+1`/`2i+2`.
 
 ---
 
 ## Your Recurring Mistakes — Group 8
-- **Trie search vs startsWith**: checking `isEnd` in startsWith (should NOT be there)
-- **Wildcard search**: returning true immediately instead of checking all children when `c == '.'`
-- **Heap buildHeap**: starting sift-down from last element instead of `size / 2`
-- **Trie insert**: forgetting `node.isEnd = true` at the end — word never found
+- **Trie search vs startsWith**: checking `is_end` in startsWith (should NOT be there)
+- **Wildcard search**: returning True immediately instead of checking all children when `c == '.'`
+- **Heap build_heap**: starting sift-down from last element instead of last parent
+- **Trie insert**: forgetting `node.is_end = True` at the end — word never found
 
 ---
 

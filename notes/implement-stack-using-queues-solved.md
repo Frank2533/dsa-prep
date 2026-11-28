@@ -40,8 +40,8 @@ queue = []
 
 push(x):
     queue.enqueue(x)
-    for i in 0..queue.size()-2:
-        queue.enqueue(queue.dequeue())  // rotate old elements to back
+    for _ in range(len(queue) - 1):
+        queue.enqueue(queue.dequeue())  # rotate old elements to back
 
 pop(): return queue.dequeue()
 top(): return queue.peek()
@@ -67,22 +67,26 @@ top() → 2 ✓
 ```
 
 ## Boilerplate Template
-```java
-import java.util.*;
+```python
+from collections import deque
 
-class MyStack {
-    private final Queue<Integer> queue = new LinkedList<>();
 
-    public void push(int x) {
-        queue.offer(x);
-        // rotate all previous elements to the back
-        for (int i = 0; i < queue.size() - 1; i++) {
-            queue.offer(queue.poll());
-        }
-    }
+class MyStack:
+    def __init__(self):
+        self.queue: deque[int] = deque()
 
-    public int pop() { return queue.poll(); }
-    public int top() { return queue.peek(); }
-    public boolean empty() { return queue.isEmpty(); }
-}
+    def push(self, x: int) -> None:
+        self.queue.append(x)
+        # rotate all previous elements to the back
+        for _ in range(len(self.queue) - 1):
+            self.queue.append(self.queue.popleft())
+
+    def pop(self) -> int:
+        return self.queue.popleft()
+
+    def top(self) -> int:
+        return self.queue[0]
+
+    def empty(self) -> bool:
+        return not self.queue
 ```

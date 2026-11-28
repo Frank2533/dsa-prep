@@ -74,7 +74,7 @@ Cards already in deck that are Capital One relevant:
 Not in deck — cold solve on LeetCode (do NOT add to SRS this week):
 - #1 Two Sum, #121 Best Time to Buy/Sell Stock, #217 Contains Duplicate, #21 Merge Two Sorted Lists
 - #661 Image Smoother (must practice — reported exact Q3 match)
-- #49 Group Anagrams (learn sort-key trick: `Arrays.sort(s.toCharArray())` as HashMap key)
+- #49 Group Anagrams (learn sort-key trick: `''.join(sorted(s))` (or `tuple(sorted(s))`) as dict key)
 
 ---
 

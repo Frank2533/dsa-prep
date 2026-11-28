@@ -19,7 +19,7 @@ Like a security checkpoint with tightening rules — as you go left, the ceiling
 Pass valid range `(min, max)` down the tree. Each node must satisfy `min < node.val < max`. Going left: max becomes current val. Going right: min becomes current val.
 
 ## Approach
-Recursive DFS with `(node, min, max)`. Initial call: `validate(root, Long.MIN_VALUE, Long.MAX_VALUE)`. For each node: check `min < val < max`; recurse left with `(node, min, val)` and right with `(node, val, max)`.
+Recursive DFS with `(node, min, max)`. Initial call: `validate(root, -math.inf, math.inf)`. For each node: check `min < val < max`; recurse left with `(node, min, val)` and right with `(node, val, max)`.
 
 ## Mental Model
 ```
@@ -30,7 +30,7 @@ Recursive DFS with `(node, min, max)`. Initial call: `validate(root, Long.MIN_VA
 │ value                                │ fails: [5,4,6,null,null,3,7] → 3     │
 │                                      │ looks valid locally but 3 < 5 breaks  │
 ├──────────────────────────────────────┼───────────────────────────────────────┤
-│ Use Long.MIN/MAX_VALUE               │ Node values can be Integer.MIN/MAX —  │
+│ Use -inf / inf bounds                │ Node values can hold the extremes —   │
 │                                      │ need bounds outside int range         │
 ├──────────────────────────────────────┼───────────────────────────────────────┤
 │ Strict inequality (not >=)           │ BST definition: left < root < right,  │
@@ -41,12 +41,12 @@ Recursive DFS with `(node, min, max)`. Initial call: `validate(root, Long.MIN_VA
 ## Pseudocode
 ```
 validate(node, min, max):
-    if node == null: return true
-    if node.val <= min OR node.val >= max: return false
+    if node is None: return True
+    if node.val <= min OR node.val >= max: return False
     return validate(node.left, min, node.val) AND
            validate(node.right, node.val, max)
 
-isValidBST(root): return validate(root, Long.MIN, Long.MAX)
+isValidBST(root): return validate(root, -inf, inf)
 ```
 
 ## Complexity
@@ -55,7 +55,7 @@ isValidBST(root): return validate(root, Long.MIN, Long.MAX)
 
 ## Watch Out For
 - Don't just compare with parent — need the full inherited range
-- Use `Long` bounds, not `Integer` (values can be `Integer.MIN_VALUE`)
+- Use `-math.inf` / `math.inf` as initial bounds, not a node value (a node can hold the extreme value)
 - Strict `<` and `>` (no equal values allowed in BST)
 
 ## Dry Run
@@ -67,23 +67,21 @@ isValidBST(root): return validate(root, Long.MIN, Long.MAX)
     3   6
 
 validate(5, MIN, MAX): 5 in range ✓
-  validate(1, MIN, 5): 1 in range ✓ → both children null → true
+  validate(1, MIN, 5): 1 in range ✓ → both children None → True
   validate(4, 5, MAX): 4 <= 5 → FALSE ✓ (correctly detected)
-Result: false ✓
+Result: False ✓
 ```
 
 ## Boilerplate Template
-```java
-class Solution {
-    public boolean isValidBST(TreeNode root) {
-        return validate(root, Long.MIN_VALUE, Long.MAX_VALUE);
-    }
+```python
+class Solution:
+    def isValidBST(self, root: TreeNode | None) -> bool:
+        return self._validate(root, -math.inf, math.inf)
 
-    private boolean validate(TreeNode node, long min, long max) {
-        if (node == null) return true;
-        if (node.val <= min || node.val >= max) return false;
-        return validate(node.left, min, node.val) &&
-               validate(node.right, node.val, max);
-    }
-}
+    def _validate(self, node: TreeNode | None, lo: float, hi: float) -> bool:
+        if not node:
+            return True
+        if node.val <= lo or node.val >= hi:
+            return False
+        return self._validate(node.left, lo, node.val) and self._validate(node.right, node.val, hi)
 ```

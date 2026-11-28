@@ -74,22 +74,15 @@ Result: 3 ✓
 ```
 
 ## Boilerplate Template
-```java
-import java.util.*;
-
-class Solution {
-    public int lengthOfLongestSubstring(String s) {
-        Map<Character, Integer> lastIndex = new HashMap<>();
-        int left = 0, maxLen = 0;
-        for (int right = 0; right < s.length(); right++) {
-            char c = s.charAt(right);
-            if (lastIndex.containsKey(c) && lastIndex.get(c) >= left) {
-                left = lastIndex.get(c) + 1; // jump past the duplicate
-            }
-            lastIndex.put(c, right);
-            maxLen = Math.max(maxLen, right - left + 1);
-        }
-        return maxLen;
-    }
-}
+```python
+class Solution:
+    def lengthOfLongestSubstring(self, s: str) -> int:
+        last_index: dict[str, int] = {}
+        left = max_len = 0
+        for right, c in enumerate(s):
+            if c in last_index and last_index[c] >= left:
+                left = last_index[c] + 1  # jump past the duplicate
+            last_index[c] = right
+            max_len = max(max_len, right - left + 1)
+        return max_len
 ```

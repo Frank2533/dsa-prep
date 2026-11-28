@@ -49,11 +49,11 @@ totalSum = 0, runningSum = 0
 queue = all top-level elements
 
 while queue not empty:
-    levelSize = queue.size()
+    levelSize = len(queue)
     levelSum = 0
 
     for i in 0..levelSize:
-        curr = queue.poll()
+        curr = queue.popleft()
         if curr.isInteger():
             levelSum += curr.getInteger()
         else:
@@ -102,35 +102,30 @@ Level 3:
 Why it matches weights: `1` added 3 times (3), `4` added 2 times (8), `6` added 1 time (6) → 17
 
 ## Boilerplate Template
-```java
-// Template: BFS with carry-forward accumulation
-// Use when: weight depends on global value (maxDepth, total) unknown until end
-// Trick: reformulate multiplication as repeated addition via running sum
+```python
+# Template: BFS with carry-forward accumulation
+# Use when: weight depends on global value (max_depth, total) unknown until end
+# Trick: reformulate multiplication as repeated addition via running sum
 
-public int bfsCarryForward(List<NestedInteger> nestedList) {
-    int totalSum = 0;
-    int runningSum = 0;
+def bfs_carry_forward(self, nestedList: list["NestedInteger"]) -> int:
+    total_sum = 0
+    running_sum = 0
 
-    Queue<NestedInteger> queue = new LinkedList<>(nestedList);
+    queue = deque(nestedList)
 
-    while (!queue.isEmpty()) {
-        int levelSize = queue.size();
-        int levelSum = 0;
+    while queue:
+        level_sum = 0
 
-        for (int i = 0; i < levelSize; i++) {
-            NestedInteger curr = queue.poll();
+        for _ in range(len(queue)):
+            curr = queue.popleft()
 
-            if (curr.isInteger()) {
-                levelSum += curr.getInteger();     // collect at this level
-            } else {
-                queue.addAll(curr.getList());      // expand for next level
-            }
-        }
+            if curr.isInteger():
+                level_sum += curr.getInteger()   # collect at this level
+            else:
+                queue.extend(curr.getList())     # expand for next level
 
-        runningSum += levelSum;    // carry this level's integers forward
-        totalSum += runningSum;    // each prior integer counted again
-    }
+        running_sum += level_sum   # carry this level's integers forward
+        total_sum += running_sum   # each prior integer counted again
 
-    return totalSum;
-}
+    return total_sum
 ```

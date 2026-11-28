@@ -38,9 +38,9 @@ Recursive DFS. Base cases: both null → true; one null → false; values differ
 ## Pseudocode
 ```
 isSame(p, q):
-    if p == null AND q == null: return true
-    if p == null OR q == null: return false
-    if p.val != q.val: return false
+    if p is None AND q is None: return True
+    if p is None OR q is None: return False
+    if p.val != q.val: return False
     return isSame(p.left, q.left) AND isSame(p.right, q.right)
 ```
 
@@ -49,7 +49,7 @@ isSame(p, q):
 - Space: O(h) — recursion stack
 
 ## Watch Out For
-- Order matters: check both-null before one-null to avoid NPE
+- Order matters: check both-None before one-None to avoid `AttributeError` on None
 - Values can be negative — compare with `!=`, not object equality
 
 ## Dry Run
@@ -58,19 +58,20 @@ p: 1 → left=2, right=3
 q: 1 → left=2, right=3
 
 isSame(1,1): vals equal → isSame(2,2) AND isSame(3,3)
-isSame(2,2): vals equal → isSame(null,null) AND isSame(null,null) → true AND true = true
-isSame(3,3): same → true
-Result: true ✓
+isSame(2,2): vals equal → isSame(None,None) AND isSame(None,None) → True AND True = True
+isSame(3,3): same → True
+Result: True ✓
 ```
 
 ## Boilerplate Template
-```java
-class Solution {
-    public boolean isSameTree(TreeNode p, TreeNode q) {
-        if (p == null && q == null) return true;
-        if (p == null || q == null) return false;
-        if (p.val != q.val) return false;
-        return isSameTree(p.left, q.left) && isSameTree(p.right, q.right);
-    }
-}
+```python
+class Solution:
+    def isSameTree(self, p: TreeNode | None, q: TreeNode | None) -> bool:
+        if not p and not q:
+            return True
+        if not p or not q:
+            return False
+        if p.val != q.val:
+            return False
+        return self.isSameTree(p.left, q.left) and self.isSameTree(p.right, q.right)
 ```

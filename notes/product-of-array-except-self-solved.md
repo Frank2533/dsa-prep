@@ -47,12 +47,12 @@ First pass left→right: fill `res[i]` with the product of all elements to the l
 ```
 res[0] = 1
 for i from 1 to n-1:
-    res[i] = res[i-1] * nums[i-1]   // left products
+    res[i] = res[i-1] * nums[i-1]   # left products
 
 rightProd = 1
 for i from n-1 down to 0:
-    res[i] = res[i] * rightProd      // inject right product
-    rightProd = rightProd * nums[i]  // accumulate for next iteration
+    res[i] = res[i] * rightProd      # inject right product
+    rightProd = rightProd * nums[i]  # accumulate for next iteration
 return res
 ```
 
@@ -89,26 +89,21 @@ res = [24, 12, 8, 6] ✓
 ```
 
 ## Boilerplate Template
-```java
-class Solution {
-    public int[] productExceptSelf(int[] nums) {
-        int n = nums.length;
-        int[] res = new int[n];
+```python
+class Solution:
+    def productExceptSelf(self, nums: list[int]) -> list[int]:
+        n = len(nums)
+        res = [1] * n
 
-        // Pass 1: fill res with left products
-        res[0] = 1;
-        for (int i = 1; i < n; i++) {
-            res[i] = res[i - 1] * nums[i - 1];
-        }
+        # Pass 1: fill res with left products
+        for i in range(1, n):
+            res[i] = res[i - 1] * nums[i - 1]
 
-        // Pass 2: multiply by right products on the fly
-        int rightProd = 1;
-        for (int i = n - 1; i >= 0; i--) {
-            res[i] *= rightProd;
-            rightProd *= nums[i];
-        }
+        # Pass 2: multiply by right products on the fly
+        right_prod = 1
+        for i in range(n - 1, -1, -1):
+            res[i] *= right_prod
+            right_prod *= nums[i]
 
-        return res;
-    }
-}
+        return res
 ```

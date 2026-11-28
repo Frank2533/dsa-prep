@@ -41,17 +41,17 @@ Serialize with preorder DFS, encoding null nodes as `"#"`. Deserialize by splitt
 ## Pseudocode
 ```
 serialize(root):
-    if root == null: return "#,"
+    if root is None: return "#,"
     return root.val + "," + serialize(root.left) + serialize(root.right)
 
 deserialize(data):
-    queue = ArrayDeque(data.split(","))
+    queue = deque(data.split(","))
     return build(queue)
 
 build(queue):
-    val = queue.poll()
-    if val == "#": return null
-    node = new TreeNode(parseInt(val))
+    val = queue.popleft()
+    if val == "#": return None
+    node = TreeNode(int(val))
     node.left = build(queue)
     node.right = build(queue)
     return node
@@ -80,8 +80,8 @@ Deserialize:
 queue: [1,2,#,#,3,4,#,#,5,#,#]
 build: poll 1 → Node(1)
   left: build: poll 2 → Node(2)
-    left: build: poll # → null
-    right: build: poll # → null
+    left: build: poll # → None
+    right: build: poll # → None
   right: build: poll 3 → Node(3)
     left: build: poll 4 → Node(4)
       ...
@@ -89,27 +89,23 @@ Result: original tree ✓
 ```
 
 ## Boilerplate Template
-```java
-import java.util.*;
+```python
+class Codec:
+    def serialize(self, root: TreeNode | None) -> str:
+        if not root:
+            return "#,"
+        return f"{root.val}," + self.serialize(root.left) + self.serialize(root.right)
 
-public class Codec {
-    public String serialize(TreeNode root) {
-        if (root == null) return "#,";
-        return root.val + "," + serialize(root.left) + serialize(root.right);
-    }
+    def deserialize(self, data: str) -> TreeNode | None:
+        tokens = iter(data.split(","))  # iterator = consume-in-order queue
+        return self._build(tokens)
 
-    public TreeNode deserialize(String data) {
-        Queue<String> queue = new ArrayDeque<>(Arrays.asList(data.split(",")));
-        return build(queue);
-    }
-
-    private TreeNode build(Queue<String> queue) {
-        String val = queue.poll();
-        if ("#".equals(val)) return null;
-        TreeNode node = new TreeNode(Integer.parseInt(val));
-        node.left = build(queue);  // reconstruct left before right
-        node.right = build(queue);
-        return node;
-    }
-}
+    def _build(self, tokens) -> TreeNode | None:
+        val = next(tokens)
+        if val == "#":
+            return None
+        node = TreeNode(int(val))
+        node.left = self._build(tokens)  # reconstruct left before right
+        node.right = self._build(tokens)
+        return node
 ```

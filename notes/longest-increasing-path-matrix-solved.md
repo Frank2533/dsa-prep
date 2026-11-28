@@ -40,7 +40,7 @@ For each cell, if `memo[r][c] > 0` return it. Otherwise, try all 4 neighbors whe
 
 ## Pseudocode
 ```
-memo = int[m][n] initialized to 0
+memo = [[0] * n for _ in range(m)]
 ans = 0
 
 for each cell (r, c):
@@ -82,34 +82,23 @@ ans tracks max across all cells = 4 (path: 1→2→6→9)
 ```
 
 ## Boilerplate Template
-```java
-class Solution {
-    private int[][] memo;
-    private int[][] dirs = {{0,1},{0,-1},{1,0},{-1,0}};
-    private int m, n;
+```python
+from functools import cache
 
-    public int longestIncreasingPath(int[][] matrix) {
-        m = matrix.length;
-        n = matrix[0].length;
-        memo = new int[m][n];
-        int ans = 0;
-        for (int r = 0; r < m; r++)
-            for (int c = 0; c < n; c++)
-                ans = Math.max(ans, dfs(matrix, r, c));
-        return ans;
-    }
 
-    private int dfs(int[][] matrix, int r, int c) {
-        if (memo[r][c] > 0) return memo[r][c];
-        int best = 1;
-        for (int[] d : dirs) {
-            int nr = r + d[0], nc = c + d[1];
-            if (nr >= 0 && nr < m && nc >= 0 && nc < n
-                    && matrix[nr][nc] > matrix[r][c]) {
-                best = Math.max(best, 1 + dfs(matrix, nr, nc));
-            }
-        }
-        return memo[r][c] = best;
-    }
-}
+class Solution:
+    def longestIncreasingPath(self, matrix: list[list[int]]) -> int:
+        m, n = len(matrix), len(matrix[0])
+        dirs = ((0, 1), (0, -1), (1, 0), (-1, 0))
+
+        @cache  # memo[r][c] — no visited set needed: strictly increasing paths can't cycle
+        def dfs(r: int, c: int) -> int:
+            best = 1
+            for dr, dc in dirs:
+                nr, nc = r + dr, c + dc
+                if 0 <= nr < m and 0 <= nc < n and matrix[nr][nc] > matrix[r][c]:
+                    best = max(best, 1 + dfs(nr, nc))
+            return best
+
+        return max(dfs(r, c) for r in range(m) for c in range(n))
 ```

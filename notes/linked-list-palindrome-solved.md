@@ -39,24 +39,24 @@ Find middle with slow/fast pointers. Reverse the second half. Compare first half
 
 ## Pseudocode
 ```
-// Step 1: find middle
+# Step 1: find middle
 slow = fast = head
-while fast != null AND fast.next != null:
+while fast is not None AND fast.next is not None:
     slow = slow.next
     fast = fast.next.next
 
-// Step 2: reverse second half
-prev = null, curr = slow.next
-while curr != null:
+# Step 2: reverse second half
+prev = None, curr = slow.next
+while curr is not None:
     next = curr.next; curr.next = prev; prev = curr; curr = next
 secondHead = prev
 
-// Step 3: compare
+# Step 3: compare
 p1 = head, p2 = secondHead
-while p2 != null:
-    if p1.val != p2.val: return false
+while p2 is not None:
+    if p1.val != p2.val: return False
     p1 = p1.next; p2 = p2.next
-return true
+return True
 ```
 
 ## Complexity
@@ -73,40 +73,32 @@ return true
 ```
 Find middle: slow=2(index 1), fast=1(tail)
 Reverse from slow.next: 2→1 becomes 1→2
-Compare: 1==1 ✓, 2==2 ✓ → true ✓
+Compare: 1==1 ✓, 2==2 ✓ → True ✓
 
 1 → 2 → 3 → 2 → 1
 Find middle: slow=3, fast=1(tail)
 Reverse from slow.next: 2→1 becomes 1→2
-Compare: 1==1 ✓, 2==2 ✓ → true ✓
+Compare: 1==1 ✓, 2==2 ✓ → True ✓
 ```
 
 ## Boilerplate Template
-```java
-class Solution {
-    public boolean isPalindrome(ListNode head) {
-        // find middle
-        ListNode slow = head, fast = head;
-        while (fast != null && fast.next != null) {
-            slow = slow.next;
-            fast = fast.next.next;
-        }
-        // reverse second half
-        ListNode prev = null, curr = slow.next;
-        while (curr != null) {
-            ListNode next = curr.next;
-            curr.next = prev;
-            prev = curr;
-            curr = next;
-        }
-        // compare
-        ListNode p1 = head, p2 = prev;
-        while (p2 != null) {
-            if (p1.val != p2.val) return false;
-            p1 = p1.next;
-            p2 = p2.next;
-        }
-        return true;
-    }
-}
+```python
+class Solution:
+    def isPalindrome(self, head: ListNode | None) -> bool:
+        # find middle
+        slow = fast = head
+        while fast and fast.next:
+            slow = slow.next
+            fast = fast.next.next
+        # reverse second half
+        prev, curr = None, slow.next
+        while curr:
+            curr.next, prev, curr = prev, curr, curr.next
+        # compare
+        p1, p2 = head, prev
+        while p2:
+            if p1.val != p2.val:
+                return False
+            p1, p2 = p1.next, p2.next
+        return True
 ```

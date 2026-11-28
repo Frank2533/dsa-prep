@@ -16,10 +16,10 @@ Pattern Tag: sliding-window / frequency-map / fixed-window
 Like sliding a template cutout over a document looking for spots where all the letters in the template appear — window is valid when all character frequencies match exactly.
 
 ## Core Insight
-Fixed window of size `p.length()`. Track `matched` — number of characters whose frequency exactly matches `p`'s frequency. When `matched == p's unique chars`, record position.
+Fixed window of size `len(p)`. Track `matched` — number of characters whose frequency exactly matches `p`'s frequency. When `matched == p's unique chars`, record position.
 
 ## Approach
-Build `pFreq` from p. Slide a window of size `p.length()` over s: add right char (increment `matched` when freq matches), remove left char when window overflows (decrement `matched` when freq drops below). Record index when `matched == need`.
+Build `pFreq` from p. Slide a window of size `len(p)` over s: add right char (increment `matched` when freq matches), remove left char when window overflows (decrement `matched` when freq drops below). Record index when `matched == need`.
 
 ## Mental Model
 ```
@@ -33,7 +33,7 @@ Build `pFreq` from p. Slide a window of size `p.length()` over s: add right char
 │ BEFORE decrement on removal        │ exactly matched — removing drops below  │
 ├────────────────────────────────────┼─────────────────────────────────────────┤
 │ need = pFreq distinct char count   │ matched must equal number of unique     │
-│                                    │ chars in p, not p.length()              │
+│                                    │ chars in p, not len(p)                  │
 └────────────────────────────────────┴─────────────────────────────────────────┘
 ```
 
@@ -41,7 +41,7 @@ Build `pFreq` from p. Slide a window of size `p.length()` over s: add right char
 ```
 pFreq = frequency map of p
 sFreq = {}
-need = pFreq.size(), matched = 0
+need = len(pFreq), matched = 0
 result = []
 
 for right in 0..s.length-1:
@@ -49,13 +49,13 @@ for right in 0..s.length-1:
     sFreq[rc]++
     if rc in pFreq AND sFreq[rc] == pFreq[rc]: matched++
 
-    if right >= p.length():  // window too big, shrink left
-        lc = s[right - p.length()]
+    if right >= len(p):  # window too big, shrink left
+        lc = s[right - len(p)]
         if lc in pFreq AND sFreq[lc] == pFreq[lc]: matched--
         sFreq[lc]--
 
     if matched == need:
-        result.add(right - p.length() + 1)
+        result.append(right - len(p) + 1)
 
 return result
 ```
@@ -84,27 +84,23 @@ Result: [0, 6] ✓
 ```
 
 ## Boilerplate Template
-```java
-class Solution {
-    public List<Integer> findAnagrams(String s, String p) {
-        Map<Character, Integer> pmap = new HashMap<>();
-        for (char c : p.toCharArray()) pmap.merge(c, 1, Integer::sum);
+```python
+class Solution:
+    def findAnagrams(self, s: str, p: str) -> list[int]:
+        pmap = Counter(p)
 
-        List<Integer> res = new ArrayList<>();
-        Map<Character, Integer> smap = new HashMap<>();
-        int left = 0, right = 0;
+        res: list[int] = []
+        smap: dict[str, int] = defaultdict(int)
+        left = 0
 
-        while (right < s.length()) {
-            smap.merge(s.charAt(right), 1, Integer::sum);      // expand right
-            if (right - left + 1 == p.length()) {              // window full
-                if (pmap.equals(smap)) res.add(left);
-                smap.merge(s.charAt(left), -1, Integer::sum);  // shrink left
-                if (smap.get(s.charAt(left)) == 0) smap.remove(s.charAt(left));
-                left++;
-            }
-            right++;
-        }
-        return res;
-    }
-}
+        for right, ch in enumerate(s):
+            smap[ch] += 1                                  # expand right
+            if right - left + 1 == len(p):                 # window full
+                if smap == pmap:
+                    res.append(left)
+                smap[s[left]] -= 1                         # shrink left
+                if smap[s[left]] == 0:
+                    del smap[s[left]]                      # stale zeros break dict equality
+                left += 1
+        return res
 ```

@@ -53,8 +53,8 @@ get(key):
   return node.value
 
 put(key, value):
-  if key exists → removeLru(existingNode)   // remove old position + map entry
-  if size >= capacity → removeLru(head.next) // evict LRU
+  if key exists → removeLru(existingNode)   # remove old position + map entry
+  if size >= capacity → removeLru(head.next) # evict LRU
   create new node
   insertBeforeTail(newNode)
   map.put(key, newNode)
@@ -117,52 +117,44 @@ get(3):
 ```
 
 ## Boilerplate Template
-```java
-class DoublyLinkedListNode {
-    int key, value;
-    DoublyLinkedListNode next, prev;
+```python
+class DoublyLinkedListNode:
+    __slots__ = ("key", "value", "next", "prev")
 
-    public DoublyLinkedListNode(int key, int value) {
-        this.key = key;
-        this.value = value;
-    }
-}
+    def __init__(self, key: int, value: int):
+        self.key, self.value = key, value
+        self.next: DoublyLinkedListNode | None = None
+        self.prev: DoublyLinkedListNode | None = None
 
-class Solution {
-    private int capacity;
-    private Map<Integer, DoublyLinkedListNode> map;
-    private DoublyLinkedListNode head, tail;
 
-    public Solution(int capacity) {
-        this.capacity = capacity;
-        this.map = new HashMap<>();
-        this.head = new DoublyLinkedListNode(-1, -1);
-        this.tail = new DoublyLinkedListNode(-1, -1);
-        this.head.next = this.tail;
-        this.tail.prev = this.head;
-    }
+class Solution:
+    def __init__(self, capacity: int):
+        self.capacity = capacity
+        self.map: dict[int, DoublyLinkedListNode] = {}
+        self.head = DoublyLinkedListNode(-1, -1)  # sentinel
+        self.tail = DoublyLinkedListNode(-1, -1)  # sentinel
+        self.head.next = self.tail
+        self.tail.prev = self.head
 
-    private void removeNode(DoublyLinkedListNode node) {
-        node.prev.next = node.next;
-        node.next.prev = node.prev;
-    }
+    def _remove_node(self, node: DoublyLinkedListNode) -> None:
+        node.prev.next = node.next
+        node.next.prev = node.prev
 
-    private void insertBeforeTail(DoublyLinkedListNode node) {
-        var tailPrev = tail.prev;
-        tailPrev.next = node;
-        node.prev = tailPrev;
-        node.next = tail;
-        tail.prev = node;
-    }
+    def _insert_before_tail(self, node: DoublyLinkedListNode) -> None:
+        tail_prev = self.tail.prev
+        tail_prev.next = node
+        node.prev = tail_prev
+        node.next = self.tail
+        self.tail.prev = node
 
-    private void moveToEnd(DoublyLinkedListNode node) {
-        removeNode(node);
-        insertBeforeTail(node);
-    }
+    def _move_to_end(self, node: DoublyLinkedListNode) -> None:
+        self._remove_node(node)
+        self._insert_before_tail(node)
 
-    private void removeLru(DoublyLinkedListNode node) {
-        map.remove(node.key);
-        removeNode(node);
-    }
-}
+    def _remove_lru(self, node: DoublyLinkedListNode) -> None:
+        del self.map[node.key]
+        self._remove_node(node)
+
+# Python shortcut (mention, then implement the above if asked):
+# collections.OrderedDict → move_to_end(key) and popitem(last=False) are both O(1)
 ```

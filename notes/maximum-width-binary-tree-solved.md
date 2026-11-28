@@ -42,11 +42,11 @@ BFS level by level. Each BFS entry is (node, index). At each level: width = last
 queue = [(root, 0)]
 maxWidth = 0
 while queue not empty:
-    levelSize = queue.size()
+    levelSize = len(queue)
     firstIndex = queue.front().index
     for i in 0..levelSize-1:
         (node, idx) = queue.dequeue()
-        normalizedIdx = idx - firstIndex     // prevent overflow
+        normalizedIdx = idx - firstIndex     # prevent overflow
         if i == levelSize-1:
             maxWidth = max(maxWidth, normalizedIdx + 1)
         if node.left: queue.enqueue((node.left, 2*normalizedIdx))
@@ -59,7 +59,7 @@ return maxWidth
 - Space: O(n) — BFS queue
 
 ## Watch Out For
-- Normalize at each level to prevent Long overflow (even `long` can overflow at deep trees)
+- Normalize at each level — Python ints won't overflow, but un-normalized indices reach 2^depth and get slow (in Java even `long` overflows)
 - Width includes null gaps between leftmost and rightmost nodes
 - Track first index of each level BEFORE the inner loop
 
@@ -76,34 +76,30 @@ maxWidth = 2
 ```
 
 ## Boilerplate Template
-```java
-import java.util.*;
+```python
+from collections import deque
 
-class Solution {
-    public int widthOfBinaryTree(TreeNode root) {
-        int maxWidth = 0;
-        Queue<long[]> queue = new LinkedList<>(); // [node_addr, index] — use object array
-        // Store as Deque<int[]> after casting node
-        Deque<Object[]> bfsQ = new ArrayDeque<>();
-        bfsQ.offer(new Object[]{root, 0L});
 
-        while (!bfsQ.isEmpty()) {
-            int size = bfsQ.size();
-            long firstIdx = ((Long) bfsQ.peekFirst()[1]);
-            long lastIdx = firstIdx;
+class Solution:
+    def widthOfBinaryTree(self, root: TreeNode | None) -> int:
+        max_width = 0
+        queue = deque([(root, 0)])  # (node, position index)
 
-            for (int i = 0; i < size; i++) {
-                Object[] entry = bfsQ.poll();
-                TreeNode node = (TreeNode) entry[0];
-                long idx = (Long) entry[1] - firstIdx; // normalize
-                if (i == size - 1) lastIdx = idx;
+        while queue:
+            size = len(queue)
+            first_idx = queue[0][1]
+            last_idx = 0
 
-                if (node.left != null) bfsQ.offer(new Object[]{node.left, 2 * idx});
-                if (node.right != null) bfsQ.offer(new Object[]{node.right, 2 * idx + 1});
-            }
-            maxWidth = (int) Math.max(maxWidth, lastIdx + 1);
-        }
-        return maxWidth;
-    }
-}
+            for i in range(size):
+                node, idx = queue.popleft()
+                idx -= first_idx  # normalize — keeps numbers small (Python won't overflow, but stay fast)
+                if i == size - 1:
+                    last_idx = idx
+
+                if node.left:
+                    queue.append((node.left, 2 * idx))
+                if node.right:
+                    queue.append((node.right, 2 * idx + 1))
+            max_width = max(max_width, last_idx + 1)
+        return max_width
 ```

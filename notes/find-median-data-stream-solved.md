@@ -46,15 +46,15 @@ lo = max-heap, hi = min-heap
 addNum(num):
     lo.push(num)
     if hi not empty AND lo.top > hi.top:
-        hi.push(lo.pop())      // fix ordering
+        hi.push(lo.pop())      # fix ordering
     if lo.size > hi.size + 1:
-        hi.push(lo.pop())      // rebalance: lo too big
+        hi.push(lo.pop())      # rebalance: lo too big
     if hi.size > lo.size:
-        lo.push(hi.pop())      // rebalance: hi too big
+        lo.push(hi.pop())      # rebalance: hi too big
 
 findMedian():
     if lo.size == hi.size: return (lo.top + hi.top) / 2.0
-    return lo.top              // lo has one more
+    return lo.top              # lo has one more
 ```
 
 ## Complexity
@@ -62,7 +62,7 @@ findMedian():
 - Space: O(n)
 
 ## Watch Out For
-- Java: max-heap = `new PriorityQueue<>(Collections.reverseOrder())`
+- Python: `heapq` is min-only — max-heap = push `-num`, read `-lo[0]`, pop `-heappop(lo)`
 - Rebalance after both ordering fix AND size rebalance
 - Return `double` for even count median (integer division loses precision)
 - Always let `lo` be the potentially larger heap (by 1)
@@ -79,25 +79,28 @@ findMedian: lo.size(2)>hi.size(1) → return lo.top=2 ✓
 ```
 
 ## Boilerplate Template
-```java
-import java.util.*;
+```python
+import heapq
 
-class MedianFinder {
-    private final PriorityQueue<Integer> lo = new PriorityQueue<>(Collections.reverseOrder()); // max-heap
-    private final PriorityQueue<Integer> hi = new PriorityQueue<>(); // min-heap
 
-    public void addNum(int num) {
-        lo.offer(num);
-        // fix ordering: lo's max should not exceed hi's min
-        if (!hi.isEmpty() && lo.peek() > hi.peek()) hi.offer(lo.poll());
-        // rebalance sizes: lo can have at most 1 more than hi
-        if (lo.size() > hi.size() + 1) hi.offer(lo.poll());
-        if (hi.size() > lo.size()) lo.offer(hi.poll());
-    }
+class MedianFinder:
+    def __init__(self):
+        self.lo: list[int] = []  # max-heap via negation — lower half
+        self.hi: list[int] = []  # min-heap — upper half
 
-    public double findMedian() {
-        if (lo.size() == hi.size()) return (lo.peek() + hi.peek()) / 2.0;
-        return lo.peek(); // lo has one more element
-    }
-}
+    def addNum(self, num: int) -> None:
+        heapq.heappush(self.lo, -num)
+        # fix ordering: lo's max should not exceed hi's min
+        if self.hi and -self.lo[0] > self.hi[0]:
+            heapq.heappush(self.hi, -heapq.heappop(self.lo))
+        # rebalance sizes: lo can have at most 1 more than hi
+        if len(self.lo) > len(self.hi) + 1:
+            heapq.heappush(self.hi, -heapq.heappop(self.lo))
+        if len(self.hi) > len(self.lo):
+            heapq.heappush(self.lo, -heapq.heappop(self.hi))
+
+    def findMedian(self) -> float:
+        if len(self.lo) == len(self.hi):
+            return (-self.lo[0] + self.hi[0]) / 2
+        return -self.lo[0]  # lo has one more element
 ```

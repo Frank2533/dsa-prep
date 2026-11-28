@@ -43,7 +43,7 @@ set = HashSet(nums)
 maxLen = 0
 
 for each num in set:
-    if num-1 NOT in set:   // sequence start
+    if num-1 NOT in set:   # sequence start
         curr = num
         len = 1
         while curr+1 in set:
@@ -79,26 +79,18 @@ Result: 4 ✓
 ```
 
 ## Boilerplate Template
-```java
-import java.util.*;
+```python
+class Solution:
+    def longestConsecutive(self, nums: list[int]) -> int:
+        num_set = set(nums)
 
-class Solution {
-    public int longestConsecutive(int[] nums) {
-        Set<Integer> set = new HashSet<>();
-        for (int n : nums) set.add(n);
-
-        int maxLen = 0;
-        for (int n : set) {
-            if (!set.contains(n - 1)) { // only start counting from sequence beginning
-                int curr = n, len = 1;
-                while (set.contains(curr + 1)) {
-                    curr++;
-                    len++;
-                }
-                maxLen = Math.max(maxLen, len);
-            }
-        }
-        return maxLen;
-    }
-}
+        max_len = 0
+        for n in num_set:
+            if n - 1 not in num_set:  # only start counting from sequence beginning
+                curr, length = n, 1
+                while curr + 1 in num_set:
+                    curr += 1
+                    length += 1
+                max_len = max(max_len, length)
+        return max_len
 ```

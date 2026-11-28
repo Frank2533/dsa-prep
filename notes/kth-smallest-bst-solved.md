@@ -40,8 +40,8 @@ Iterative inorder using a stack. Push nodes to the left, process at pop time, de
 ## Pseudocode
 ```
 stack = [], curr = root
-while curr != null OR stack not empty:
-    while curr != null:
+while curr is not None OR stack not empty:
+    while curr is not None:
         stack.push(curr)
         curr = curr.left
     curr = stack.pop()
@@ -72,23 +72,19 @@ k=2: pop 1 → k=1, pop 2 → k=0 → return 2 ✓
 ```
 
 ## Boilerplate Template
-```java
-import java.util.*;
-
-class Solution {
-    public int kthSmallest(TreeNode root, int k) {
-        Deque<TreeNode> stack = new ArrayDeque<>();
-        TreeNode curr = root;
-        while (curr != null || !stack.isEmpty()) {
-            while (curr != null) {
-                stack.push(curr);
-                curr = curr.left;
-            }
-            curr = stack.pop();
-            if (--k == 0) return curr.val; // kth smallest found
-            curr = curr.right;
-        }
-        return -1; // unreachable if k is valid
-    }
-}
+```python
+class Solution:
+    def kthSmallest(self, root: TreeNode | None, k: int) -> int:
+        stack: list[TreeNode] = []
+        curr = root
+        while curr or stack:
+            while curr:
+                stack.append(curr)
+                curr = curr.left
+            curr = stack.pop()
+            k -= 1
+            if k == 0:
+                return curr.val  # kth smallest found
+            curr = curr.right
+        return -1  # unreachable if k is valid
 ```

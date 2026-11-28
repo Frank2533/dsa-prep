@@ -28,16 +28,16 @@ Count frequency of every character in magazine. Scan ransomNote and decrement th
 ╠══════════════════════════════════════╬══════════════════════════════════════════════╣
 ║ One map (magazine only)              ║ ransomNote needs no freq map — just consume  ║
 ║ Decrement as we scan ransomNote      ║ Catches shortage the moment it happens       ║
-║ int[26] beats HashMap                ║ Lowercase only → array index = c - 'a'      ║
+║ [0]*26 beats dict / Counter          ║ Lowercase only → index = ord(c) - ord('a')  ║
 ╚══════════════════════════════════════╩══════════════════════════════════════════════╝
 
 ## Pseudocode
 ```
 build freq[] for magazine (size 26)
 for each char c in ransomNote:
-    if freq[c - 'a'] == 0 → return false
+    if freq[c - 'a'] == 0 → return False
     freq[c - 'a']--
-return true
+return True
 ```
 
 ## Complexity
@@ -70,22 +70,24 @@ ransomNote = "aa", magazine = "aab"
 freq after magazine: [a=2, b=1]
 scan 'a': freq[a]=2 → ok, freq[a]=1
 scan 'a': freq[a]=1 → ok, freq[a]=0
-return true ✓
+return True ✓
 
 ransomNote = "aa", magazine = "ab"
 freq after magazine: [a=1, b=1]
 scan 'a': freq[a]=1 → ok, freq[a]=0
-scan 'a': freq[a]=0 → return false ✓
+scan 'a': freq[a]=0 → return False ✓
 ```
 
 ## Boiler Plate Template
-```java
-// Frequency count with int[26] — lowercase English only
-int[] freq = new int[26];
-for (char c : source.toCharArray()) freq[c - 'a']++;
-for (char c : target.toCharArray()) {
-    if (freq[c - 'a'] == 0) return false;
-    freq[c - 'a']--;
-}
-return true;
+```python
+# Frequency count with [0] * 26 — lowercase English only
+freq = [0] * 26
+for c in source:
+    freq[ord(c) - ord("a")] += 1
+for c in target:
+    if freq[ord(c) - ord("a")] == 0:
+        return False
+    freq[ord(c) - ord("a")] -= 1
+return True
+# Pythonic: return not (Counter(target) - Counter(source))
 ```

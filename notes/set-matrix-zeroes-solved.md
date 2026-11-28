@@ -99,29 +99,22 @@ Output:
 ```
 
 ## Boilerplate Template
-```java
-public void setZeroes(int[][] matrix) {
-    Set<Integer> rowSet = new HashSet<>();
-    Set<Integer> colSet = new HashSet<>();
-    int rows = matrix.length, cols = matrix[0].length;
+```python
+def setZeroes(self, matrix: list[list[int]]) -> None:
+    rows, cols = len(matrix), len(matrix[0])
+    row_set: set[int] = set()
+    col_set: set[int] = set()
 
-    // Pass 1: collect zero positions
-    for (int r = 0; r < rows; r++) {
-        for (int c = 0; c < cols; c++) {
-            if (matrix[r][c] == 0) {
-                rowSet.add(r);
-                colSet.add(c);
-            }
-        }
-    }
+    # Pass 1: collect zero positions
+    for r in range(rows):
+        for c in range(cols):
+            if matrix[r][c] == 0:
+                row_set.add(r)
+                col_set.add(c)
 
-    // Pass 2: apply zeroes
-    for (int r = 0; r < rows; r++) {
-        for (int c = 0; c < cols; c++) {
-            if (rowSet.contains(r) || colSet.contains(c)) {
-                matrix[r][c] = 0;
-            }
-        }
-    }
-}
+    # Pass 2: apply zeroes
+    for r in range(rows):
+        for c in range(cols):
+            if r in row_set or c in col_set:
+                matrix[r][c] = 0
 ```

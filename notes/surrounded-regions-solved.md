@@ -117,55 +117,43 @@ O O X X   (unchanged — all were connected to border)
 ```
 
 ## Boilerplate Template
-```java
-import java.util.*;
+```python
+from collections import deque
 
-class Solution {
-    public void solve(char[][] board) {
-        int rows = board.length, cols = board[0].length;
 
-        Queue<int[]> queue = new LinkedList<>();
+class Solution:
+    def solve(self, board: list[list[str]]) -> None:
+        rows, cols = len(board), len(board[0])
 
-        // Step 1: seed from border O's
-        for (var r = 0; r < rows; r++) {
-            for (var c = 0; c < cols; c++) {
-                if ((r == 0 || r == rows - 1 || c == 0 || c == cols - 1) && board[r][c] == 'O') {
-                    board[r][c] = 'S';
-                    queue.add(new int[]{r, c});
-                }
-            }
-        }
+        queue: deque[tuple[int, int]] = deque()
 
-        // Step 2: BFS flood fill — mark all border-connected O's as safe
-        bfs(queue, board, rows, cols);
+        # Step 1: seed from border O's
+        for r in range(rows):
+            for c in range(cols):
+                if (r in (0, rows - 1) or c in (0, cols - 1)) and board[r][c] == "O":
+                    board[r][c] = "S"
+                    queue.append((r, c))
 
-        // Step 3: final sweep
-        for (var r = 0; r < rows; r++) {
-            for (var c = 0; c < cols; c++) {
-                if (board[r][c] == 'S') board[r][c] = 'O';       // restore safe
-                else if (board[r][c] == 'O') board[r][c] = 'X';  // capture surrounded
-            }
-        }
-    }
+        # Step 2: BFS flood fill — mark all border-connected O's as safe
+        self._bfs(queue, board, rows, cols)
 
-    private void bfs(Queue<int[]> queue, char[][] board, int rows, int cols) {
-        int[][] directions = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
+        # Step 3: final sweep
+        for r in range(rows):
+            for c in range(cols):
+                if board[r][c] == "S":
+                    board[r][c] = "O"   # restore safe
+                elif board[r][c] == "O":
+                    board[r][c] = "X"   # capture surrounded
 
-        while (!queue.isEmpty()) {
-            var curr = queue.poll();
-            int r = curr[0], c = curr[1];
-
-            for (int[] dir : directions) {
-                int nr = r + dir[0], nc = c + dir[1];
-
-                if (nr < 0 || nc < 0 || nr >= rows || nc >= cols) continue;
-
-                if (board[nr][nc] == 'O') {
-                    board[nr][nc] = 'S';
-                    queue.add(new int[]{nr, nc});
-                }
-            }
-        }
-    }
-}
+    def _bfs(self, queue: deque, board: list[list[str]], rows: int, cols: int) -> None:
+        directions = ((-1, 0), (1, 0), (0, -1), (0, 1))
+        while queue:
+            r, c = queue.popleft()
+            for dr, dc in directions:
+                nr, nc = r + dr, c + dc
+                if not (0 <= nr < rows and 0 <= nc < cols):
+                    continue
+                if board[nr][nc] == "O":
+                    board[nr][nc] = "S"
+                    queue.append((nr, nc))
 ```

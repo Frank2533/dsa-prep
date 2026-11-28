@@ -41,10 +41,10 @@ heap = min-heap
 add first k+1 elements to heap
 result = []
 for i in k+1..n-1:
-    result.add(heap.poll())
-    heap.offer(arr[i])
+    result.append(heappop(heap))
+    heappush(heap, arr[i])
 while heap not empty:
-    result.add(heap.poll())
+    result.append(heappop(heap))
 return result
 ```
 
@@ -68,25 +68,21 @@ Result: [2,3,5,6,8,9,10] ✓
 ```
 
 ## Boilerplate Template
-```java
-import java.util.*;
+```python
+import heapq
 
-class Solution {
-    public int[] sortKSortedArray(int[] arr, int k) {
-        PriorityQueue<Integer> minHeap = new PriorityQueue<>();
-        int n = arr.length;
 
-        // fill initial window of k+1
-        for (int i = 0; i <= Math.min(k, n - 1); i++) minHeap.offer(arr[i]);
+class Solution:
+    def sortKSortedArray(self, arr: list[int], k: int) -> list[int]:
+        # fill initial window of k+1
+        min_heap = arr[:k + 1]
+        heapq.heapify(min_heap)
 
-        int[] result = new int[n];
-        int idx = 0;
-        for (int i = k + 1; i < n; i++) {
-            result[idx++] = minHeap.poll();
-            minHeap.offer(arr[i]);
-        }
-        while (!minHeap.isEmpty()) result[idx++] = minHeap.poll();
-        return result;
-    }
-}
+        result: list[int] = []
+        for i in range(k + 1, len(arr)):
+            result.append(heapq.heappop(min_heap))
+            heapq.heappush(min_heap, arr[i])
+        while min_heap:
+            result.append(heapq.heappop(min_heap))
+        return result
 ```

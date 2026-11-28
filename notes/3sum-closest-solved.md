@@ -92,29 +92,27 @@ return 2 ✅
 ```
 
 ## Boilerplate Template
-```java
-import java.util.*;
+```python
+class Solution:
+    def threeSumClosest(self, nums: list[int], target: int) -> int:
+        nums.sort()
+        res = nums[0] + nums[1] + nums[2]  # seed with real triplet
 
-class Solution {
-    public int threeSum_____(int[] nums, int target) {
-        Arrays.sort(nums);
-        int res = nums[0] + nums[1] + nums[2]; // seed with real triplet
+        for i in range(len(nums) - 2):
+            left, right = i + 1, len(nums) - 1
 
-        for (int i = 0; i < nums.length - 2; i++) {
-            int left = i + 1, right = nums.length - 1;
+            while left < right:
+                total = nums[i] + nums[left] + nums[right]
 
-            while (left < right) {
-                int sum = nums[i] + nums[left] + nums[right];
+                if ...:  # update condition
+                    res = total
 
-                if (/* update condition */) res = sum;
+                if total == target:
+                    return res
+                elif total < target:
+                    left += 1
+                else:
+                    right -= 1
 
-                if (sum == target) return res;
-                else if (sum < target) left++;
-                else right--;
-            }
-        }
-
-        return res;
-    }
-}
+        return res
 ```

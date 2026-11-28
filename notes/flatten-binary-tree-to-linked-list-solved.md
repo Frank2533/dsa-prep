@@ -40,15 +40,15 @@ Iterative. At each node: if left exists, find the rightmost node of left subtree
 ## Pseudocode
 ```
 curr = root
-while curr != null:
-    if curr.left != null:
+while curr is not None:
+    if curr.left is not None:
         predecessor = curr.left
-        while predecessor.right != null:
+        while predecessor.right is not None:
             predecessor = predecessor.right
-        predecessor.right = curr.right   // attach right subtree
-        curr.right = curr.left           // move left to right
-        curr.left = null                 // null the left
-    curr = curr.right                    // advance
+        predecessor.right = curr.right   # attach right subtree
+        curr.right = curr.left           # move left to right
+        curr.left = None                 # None the left
+    curr = curr.right                    # advance
 ```
 
 ## Complexity
@@ -68,9 +68,9 @@ while curr != null:
  / \   \
 3   4   6
 
-curr=1, left=2: rightmost of {2,3,4}=4 → 4.right=5, 1.right=2, 1.left=null
+curr=1, left=2: rightmost of {2,3,4}=4 → 4.right=5, 1.right=2, 1.left=None
 Tree: 1→2(→3,4→5→6)
-curr=2, left=3: rightmost of {3}=3 → 3.right=4, 2.right=3, 2.left=null
+curr=2, left=3: rightmost of {3}=3 → 3.right=4, 2.right=3, 2.left=None
 curr=3, no left → curr=4
 curr=4, no left → curr=5
 ...
@@ -78,22 +78,19 @@ Result: 1→2→3→4→5→6 ✓
 ```
 
 ## Boilerplate Template
-```java
-class Solution {
-    public void flatten(TreeNode root) {
-        TreeNode curr = root;
-        while (curr != null) {
-            if (curr.left != null) {
-                // find rightmost node of left subtree
-                TreeNode predecessor = curr.left;
-                while (predecessor.right != null) predecessor = predecessor.right;
+```python
+class Solution:
+    def flatten(self, root: TreeNode | None) -> None:
+        curr = root
+        while curr:
+            if curr.left:
+                # find rightmost node of left subtree
+                predecessor = curr.left
+                while predecessor.right:
+                    predecessor = predecessor.right
 
-                predecessor.right = curr.right; // attach right subtree to predecessor
-                curr.right = curr.left;          // move left subtree to right
-                curr.left = null;                // null the left pointer
-            }
-            curr = curr.right; // advance down the flattened chain
-        }
-    }
-}
+                predecessor.right = curr.right  # attach right subtree to predecessor
+                curr.right = curr.left          # move left subtree to right
+                curr.left = None                # clear the left pointer
+            curr = curr.right  # advance down the flattened chain
 ```

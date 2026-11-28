@@ -42,8 +42,8 @@ Binary search where we compare `nums[mid]` with `nums[right]`. If mid > right, g
 left = 0, right = n-1
 while left < right:
     mid = (left + right) / 2
-    if nums[mid] > nums[right]: left = mid + 1   // min in right half
-    else: right = mid                             // min in left half (including mid)
+    if nums[mid] > nums[right]: left = mid + 1   # min in right half
+    else: right = mid                             # min in left half (including mid)
 return nums[left]
 ```
 
@@ -66,16 +66,15 @@ left=4, right=4 → exit → nums[4]=0 ✓
 ```
 
 ## Boilerplate Template
-```java
-class Solution {
-    public int findMin(int[] nums) {
-        int left = 0, right = nums.length - 1;
-        while (left < right) {
-            int mid = left + (right - left) / 2;
-            if (nums[mid] > nums[right]) left = mid + 1; // min in right half
-            else right = mid;                             // mid could be minimum
-        }
-        return nums[left];
-    }
-}
+```python
+class Solution:
+    def findMin(self, nums: list[int]) -> int:
+        left, right = 0, len(nums) - 1
+        while left < right:
+            mid = (left + right) // 2
+            if nums[mid] > nums[right]:
+                left = mid + 1    # min in right half
+            else:
+                right = mid       # mid could be minimum
+        return nums[left]
 ```

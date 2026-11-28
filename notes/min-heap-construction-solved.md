@@ -35,7 +35,7 @@ Array-based heap (1-indexed or 0-indexed). Parent of i: `(i-1)/2`. Children: `2i
 │ start at n/2-1                       │ leaves need no sifting (no children)  │
 ├──────────────────────────────────────┼───────────────────────────────────────┤
 │ 0-indexed: parent=(i-1)/2,           │ Standard mapping; children always     │
-│ children=2i+1, 2i+2                  │ exist if index < heap.size()          │
+│ children=2i+1, 2i+2                  │ exist if index < len(heap)            │
 ├──────────────────────────────────────┼───────────────────────────────────────┤
 │ SiftDown picks SMALLER child         │ Min-heap: must compare both children  │
 │                                      │ and swap with the smallest to         │
@@ -53,7 +53,7 @@ build(arr):
         siftDown(i)
 
 siftDown(i):
-    while true:
+    while True:
         smallest = i
         left = 2i+1, right = 2i+2
         if left < n AND heap[left] < heap[smallest]: smallest = left
@@ -64,7 +64,7 @@ siftDown(i):
 
 insert(val):
     heap.add(val)
-    siftUp(heap.size()-1)
+    siftUp(len(heap)-1)
 
 siftUp(i):
     while i > 0:
@@ -108,54 +108,51 @@ Result: [1,3,8,5,4] ✓ (valid min-heap)
 ```
 
 ## Boilerplate Template
-```java
-import java.util.*;
+```python
+class MinHeap:
+    def __init__(self):
+        self.heap: list[int] = []
 
-class MinHeap {
-    private List<Integer> heap = new ArrayList<>();
+    def build(self, arr: list[int]) -> None:
+        self.heap = list(arr)
+        for i in range(len(self.heap) // 2 - 1, -1, -1):  # last parent → root
+            self._sift_down(i)
 
-    public void build(int[] arr) {
-        for (int v : arr) heap.add(v);
-        for (int i = heap.size() / 2 - 1; i >= 0; i--) siftDown(i);
-    }
+    def insert(self, val: int) -> None:
+        self.heap.append(val)
+        self._sift_up(len(self.heap) - 1)
 
-    public void insert(int val) {
-        heap.add(val);
-        siftUp(heap.size() - 1);
-    }
+    def poll_min(self) -> int:
+        smallest = self.heap[0]
+        last = self.heap.pop()
+        if self.heap:
+            self.heap[0] = last
+            self._sift_down(0)
+        return smallest
 
-    public int pollMin() {
-        int min = heap.get(0);
-        int last = heap.remove(heap.size() - 1);
-        if (!heap.isEmpty()) {
-            heap.set(0, last);
-            siftDown(0);
-        }
-        return min;
-    }
+    def peek_min(self) -> int:
+        return self.heap[0]
 
-    public int peekMin() { return heap.get(0); }
+    def _sift_down(self, i: int) -> None:
+        h, n = self.heap, len(self.heap)
+        while True:
+            smallest, l, r = i, 2 * i + 1, 2 * i + 2
+            if l < n and h[l] < h[smallest]:
+                smallest = l
+            if r < n and h[r] < h[smallest]:
+                smallest = r
+            if smallest == i:
+                break
+            h[i], h[smallest] = h[smallest], h[i]
+            i = smallest
 
-    private void siftDown(int i) {
-        int n = heap.size();
-        while (true) {
-            int smallest = i, l = 2 * i + 1, r = 2 * i + 2;
-            if (l < n && heap.get(l) < heap.get(smallest)) smallest = l;
-            if (r < n && heap.get(r) < heap.get(smallest)) smallest = r;
-            if (smallest == i) break;
-            Collections.swap(heap, i, smallest);
-            i = smallest;
-        }
-    }
-
-    private void siftUp(int i) {
-        while (i > 0) {
-            int parent = (i - 1) / 2;
-            if (heap.get(i) < heap.get(parent)) {
-                Collections.swap(heap, i, parent);
-                i = parent;
-            } else break;
-        }
-    }
-}
+    def _sift_up(self, i: int) -> None:
+        h = self.heap
+        while i > 0:
+            parent = (i - 1) // 2
+            if h[i] < h[parent]:
+                h[i], h[parent] = h[parent], h[i]
+                i = parent
+            else:
+                break
 ```

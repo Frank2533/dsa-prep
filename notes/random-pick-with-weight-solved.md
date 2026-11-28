@@ -44,7 +44,7 @@ Constructor:
 
 pickIndex():
     target = random.nextInt(prefix[last]) + 1
-    // binary search for leftmost prefix >= target
+    # binary search for leftmost prefix >= target
     left=0, right=n-1
     while left < right:
         mid = (left+right)/2
@@ -72,28 +72,24 @@ target=3: BS → left=0,right=2,mid=1: prefix[1]=4>=3 → right=1
 ```
 
 ## Boilerplate Template
-```java
-import java.util.*;
+```python
+import random
+from itertools import accumulate
 
-class Solution {
-    private final int[] prefix;
-    private final Random rand = new Random();
 
-    public Solution(int[] w) {
-        prefix = new int[w.length];
-        prefix[0] = w[0];
-        for (int i = 1; i < w.length; i++) prefix[i] = prefix[i - 1] + w[i];
-    }
+class Solution:
+    def __init__(self, w: list[int]):
+        self.prefix = list(accumulate(w))
 
-    public int pickIndex() {
-        int target = rand.nextInt(prefix[prefix.length - 1]) + 1; // [1, total]
-        int left = 0, right = prefix.length - 1;
-        while (left < right) {
-            int mid = left + (right - left) / 2;
-            if (prefix[mid] < target) left = mid + 1;
-            else right = mid; // find leftmost prefix >= target
-        }
-        return left;
-    }
-}
+    def pickIndex(self) -> int:
+        target = random.randint(1, self.prefix[-1])  # [1, total] — randint is INCLUSIVE on both ends
+        left, right = 0, len(self.prefix) - 1
+        while left < right:
+            mid = (left + right) // 2
+            if self.prefix[mid] < target:
+                left = mid + 1
+            else:
+                right = mid  # find leftmost prefix >= target
+        return left
+        # stdlib: return bisect.bisect_left(self.prefix, target)
 ```

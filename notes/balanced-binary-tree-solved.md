@@ -40,11 +40,11 @@ Helper returns height if subtree is balanced, or -1 if not. At each node: get le
 ## Pseudocode
 ```
 checkHeight(node):
-    if node == null: return 0
+    if node is None: return 0
     leftH = checkHeight(node.left)
-    if leftH == -1: return -1   // short-circuit
+    if leftH == -1: return -1   # short-circuit
     rightH = checkHeight(node.right)
-    if rightH == -1: return -1  // short-circuit
+    if rightH == -1: return -1  # short-circuit
     if abs(leftH - rightH) > 1: return -1
     return 1 + max(leftH, rightH)
 
@@ -72,24 +72,25 @@ checkHeight(4)=1, checkHeight(5)=1
 checkHeight(2): |1-1|=0 ✓ → return 2
 checkHeight(3)=1
 checkHeight(1): |2-1|=1 ✓ → return 3
-isBalanced = true ✓
+isBalanced = True ✓
 ```
 
 ## Boilerplate Template
-```java
-class Solution {
-    public boolean isBalanced(TreeNode root) {
-        return checkHeight(root) != -1;
-    }
+```python
+class Solution:
+    def isBalanced(self, root: TreeNode | None) -> bool:
+        return self.check_height(root) != -1
 
-    private int checkHeight(TreeNode node) {
-        if (node == null) return 0;
-        int left = checkHeight(node.left);
-        if (left == -1) return -1;
-        int right = checkHeight(node.right);
-        if (right == -1) return -1;
-        if (Math.abs(left - right) > 1) return -1;
-        return 1 + Math.max(left, right);
-    }
-}
+    def check_height(self, node: TreeNode | None) -> int:
+        if not node:
+            return 0
+        left = self.check_height(node.left)
+        if left == -1:
+            return -1
+        right = self.check_height(node.right)
+        if right == -1:
+            return -1
+        if abs(left - right) > 1:
+            return -1
+        return 1 + max(left, right)
 ```

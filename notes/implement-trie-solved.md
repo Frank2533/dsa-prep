@@ -40,29 +40,29 @@ Each TrieNode has `children[26]` and an `isEnd` flag. Insert: walk/create one no
 ## Pseudocode
 ```
 class TrieNode:
-    children = new TrieNode[26]
-    isEnd = false
+    children = {}  # char -> TrieNode
+    isEnd = False
 
 insert(word):
     node = root
     for each char c:
         idx = c - 'a'
-        if node.children[idx] == null: node.children[idx] = new TrieNode()
+        node = node.children.setdefault(c, TrieNode())
         node = node.children[idx]
-    node.isEnd = true
+    node.isEnd = True
 
 search(word):
     node = walk(word)
-    return node != null AND node.isEnd
+    return node is not None AND node.isEnd
 
 startsWith(prefix):
-    return walk(prefix) != null
+    return walk(prefix) is not None
 
 walk(word):
     node = root
     for each char c:
         idx = c - 'a'
-        if node.children[idx] == null: return null
+        if c not in node.children: return None
         node = node.children[idx]
     return node
 ```
@@ -79,50 +79,45 @@ walk(word):
 ## Dry Run
 ```
 insert("apple"):
-root → [a] → [p] → [p] → [l] → [e].isEnd=true
+root → [a] → [p] → [p] → [l] → [e].isEnd=True
 
-search("apple") → walk to 'e'.isEnd=true ✓
-search("app")   → walk to 'p'.isEnd=false → false ✓
-startsWith("app") → walk to 'p' != null → true ✓
+search("apple") → walk to 'e'.isEnd=True ✓
+search("app")   → walk to 'p'.isEnd=False → False ✓
+startsWith("app") → walk to 'p' is not None → True ✓
 ```
 
 ## Boilerplate Template
-```java
-class Trie {
-    private final TrieNode root = new TrieNode();
+```python
+class TrieNode:
+    __slots__ = ("children", "is_end")
 
-    public void insert(String word) {
-        TrieNode node = root;
-        for (char c : word.toCharArray()) {
-            int idx = c - 'a';
-            if (node.children[idx] == null) node.children[idx] = new TrieNode();
-            node = node.children[idx];
-        }
-        node.isEnd = true;
-    }
+    def __init__(self):
+        self.children: dict[str, TrieNode] = {}
+        self.is_end = False
 
-    public boolean search(String word) {
-        TrieNode node = walk(word);
-        return node != null && node.isEnd;
-    }
 
-    public boolean startsWith(String prefix) {
-        return walk(prefix) != null;
-    }
+class Trie:
+    def __init__(self):
+        self.root = TrieNode()
 
-    private TrieNode walk(String s) {
-        TrieNode node = root;
-        for (char c : s.toCharArray()) {
-            int idx = c - 'a';
-            if (node.children[idx] == null) return null;
-            node = node.children[idx];
-        }
-        return node;
-    }
+    def insert(self, word: str) -> None:
+        node = self.root
+        for c in word:
+            node = node.children.setdefault(c, TrieNode())
+        node.is_end = True
 
-    static class TrieNode {
-        TrieNode[] children = new TrieNode[26];
-        boolean isEnd;
-    }
-}
+    def search(self, word: str) -> bool:
+        node = self._walk(word)
+        return node is not None and node.is_end
+
+    def startsWith(self, prefix: str) -> bool:
+        return self._walk(prefix) is not None
+
+    def _walk(self, s: str) -> TrieNode | None:
+        node = self.root
+        for c in s:
+            if c not in node.children:
+                return None
+            node = node.children[c]
+        return node
 ```

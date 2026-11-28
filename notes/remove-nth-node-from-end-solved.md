@@ -39,15 +39,15 @@ Add dummy node before head. Advance `fast` n+1 steps from dummy. Then advance bo
 
 ## Pseudocode
 ```
-dummy = new Node(0, head)
+dummy = Node(0, head)
 fast = dummy, slow = dummy
 advance fast n+1 steps
 
-while fast != null:
+while fast is not None:
     fast = fast.next
     slow = slow.next
 
-slow.next = slow.next.next  // skip the target
+slow.next = slow.next.next  # skip the target
 return dummy.next
 ```
 
@@ -57,7 +57,7 @@ return dummy.next
 
 ## Watch Out For
 - Advance `fast` exactly `n+1` steps from dummy (not `n`)
-- Dummy prevents NPE when deleting the head node
+- Dummy prevents a None-dereference when deleting the head node
 - `slow.next = slow.next.next` — not `slow = slow.next`
 
 ## Dry Run
@@ -65,30 +65,28 @@ return dummy.next
 ```
 dummy→1→2→3→4→5
 fast advances n+1=3 steps from dummy: fast=3 (at node 3)
-Both advance: slow=1,fast=4 → slow=2,fast=5 → slow=3,fast=null
+Both advance: slow=1,fast=4 → slow=2,fast=5 → slow=3,fast=None
 slow=3, slow.next=4 → slow.next=5
 Result: 1→2→3→5 ✓
 ```
 
 ## Boilerplate Template
-```java
-class Solution {
-    public ListNode removeNthFromEnd(ListNode head, int n) {
-        ListNode dummy = new ListNode(0, head);
-        ListNode fast = dummy, slow = dummy;
+```python
+class Solution:
+    def removeNthFromEnd(self, head: ListNode | None, n: int) -> ListNode | None:
+        dummy = ListNode(0, head)
+        fast = slow = dummy
 
-        // advance fast n+1 steps ahead
-        for (int i = 0; i <= n; i++) fast = fast.next;
+        # advance fast n+1 steps ahead
+        for _ in range(n + 1):
+            fast = fast.next
 
-        // move both until fast is null
-        while (fast != null) {
-            fast = fast.next;
-            slow = slow.next;
-        }
+        # move both until fast is None
+        while fast:
+            fast = fast.next
+            slow = slow.next
 
-        // slow is one before the target
-        slow.next = slow.next.next;
-        return dummy.next;
-    }
-}
+        # slow is one before the target
+        slow.next = slow.next.next
+        return dummy.next
 ```

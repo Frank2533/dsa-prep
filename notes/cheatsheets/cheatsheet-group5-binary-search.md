@@ -29,35 +29,39 @@ Sorted Array (Group 1)
 ## ── STANDARD BINARY SEARCH ──────────────────────────────────────────────────
 # Real world: guessing a number — always cut the remaining range in half.
 
-```java
-int lo = 0, hi = arr.length - 1;
-while (lo <= hi) {                                  // lo <= hi — runs until range is empty
-    int mid = lo + (hi - lo) / 2;                  // NEVER (lo + hi) / 2 — overflow
-    if (arr[mid] == target) return mid;
-    else if (arr[mid] < target) lo = mid + 1;
-    else hi = mid - 1;
-}
-return -1;
+```python
+lo, hi = 0, len(arr) - 1
+while lo <= hi:                                     # lo <= hi — runs until range is empty
+    mid = (lo + hi) // 2                            # Python ints don't overflow; // is integer division
+    if arr[mid] == target:
+        return mid
+    elif arr[mid] < target:
+        lo = mid + 1
+    else:
+        hi = mid - 1
+return -1
 ```
 
-⚠️ Watch out: `mid = lo + (hi - lo) / 2` always. `(lo + hi) / 2` overflows when both are near Integer.MAX_VALUE.
+⚠️ Watch out: use `//`, never `/` — `/` returns a float and `arr[3.0]` raises TypeError. (Say "in Java/C++ I'd write `lo + (hi - lo) / 2` to avoid overflow" if the interviewer asks — Python doesn't need it.)
 
 ---
 
 ## ── FIRST OCCURRENCE (leftmost target) ──────────────────────────────────────
 # Keep searching LEFT after finding target.
 
-```java
-int lo = 0, hi = arr.length - 1, result = -1;
-while (lo <= hi) {
-    int mid = lo + (hi - lo) / 2;
-    if (arr[mid] == target) {
-        result = mid;       // save answer
-        hi = mid - 1;       // keep searching LEFT for earlier occurrence
-    } else if (arr[mid] < target) lo = mid + 1;
-    else hi = mid - 1;
-}
-return result;
+```python
+lo, hi, result = 0, len(arr) - 1, -1
+while lo <= hi:
+    mid = (lo + hi) // 2
+    if arr[mid] == target:
+        result = mid        # save answer
+        hi = mid - 1        # keep searching LEFT for earlier occurrence
+    elif arr[mid] < target:
+        lo = mid + 1
+    else:
+        hi = mid - 1
+return result
+# stdlib: i = bisect.bisect_left(arr, target); i if i < len(arr) and arr[i] == target else -1
 ```
 
 ---
@@ -65,17 +69,19 @@ return result;
 ## ── LAST OCCURRENCE (rightmost target) ──────────────────────────────────────
 # Keep searching RIGHT after finding target.
 
-```java
-int lo = 0, hi = arr.length - 1, result = -1;
-while (lo <= hi) {
-    int mid = lo + (hi - lo) / 2;
-    if (arr[mid] == target) {
-        result = mid;       // save answer
-        lo = mid + 1;       // keep searching RIGHT for later occurrence
-    } else if (arr[mid] < target) lo = mid + 1;
-    else hi = mid - 1;
-}
-return result;
+```python
+lo, hi, result = 0, len(arr) - 1, -1
+while lo <= hi:
+    mid = (lo + hi) // 2
+    if arr[mid] == target:
+        result = mid        # save answer
+        lo = mid + 1        # keep searching RIGHT for later occurrence
+    elif arr[mid] < target:
+        lo = mid + 1
+    else:
+        hi = mid - 1
+return result
+# stdlib: j = bisect.bisect_right(arr, target) - 1; j if j >= 0 and arr[j] == target else -1
 ```
 
 ---
@@ -83,17 +89,20 @@ return result;
 ## ── LOWER BOUND (insertion point) ───────────────────────────────────────────
 # Smallest index where arr[index] >= target. Used for: Search Insert Position.
 
-```java
-int lo = 0, hi = arr.length;                        // hi = length (not length-1) — can insert at end
-while (lo < hi) {                                   // lo < hi (not lo <= hi)
-    int mid = lo + (hi - lo) / 2;
-    if (arr[mid] < target) lo = mid + 1;
-    else hi = mid;                                  // arr[mid] >= target: mid could be answer
-}
-return lo;                                          // lo = hi = insertion point
+```python
+lo, hi = 0, len(arr)                                # hi = len (not len-1) — can insert at end
+while lo < hi:                                      # lo < hi (not lo <= hi)
+    mid = (lo + hi) // 2
+    if arr[mid] < target:
+        lo = mid + 1
+    else:
+        hi = mid                                    # arr[mid] >= target: mid could be answer
+return lo                                           # lo == hi == insertion point
+# stdlib equivalent: bisect.bisect_left(arr, target)   (upper bound: bisect_right)
 ```
 
-⚠️ Watch out: `hi = arr.length` (not `length - 1`) and `lo < hi` (not `lo <= hi`). This is the lower bound template — different from standard search.
+⚠️ Watch out: `hi = len(arr)` (not `len - 1`) and `lo < hi` (not `lo <= hi`). This is the lower bound template — different from standard search.
+⚠️ Know the hand-written version cold — interviewers often ask you to implement it rather than call `bisect`.
 
 ---
 
@@ -102,28 +111,28 @@ return lo;                                          // lo = hi = insertion point
 # Use when: "find minimum/maximum X such that condition(X) is true"
 # Signal words: "minimum speed", "minimum capacity", "minimum days"
 
-```java
-// Template
-int lo = MIN_POSSIBLE_ANSWER, hi = MAX_POSSIBLE_ANSWER;
-while (lo < hi) {                                   // lo < hi — converges to single answer
-    int mid = lo + (hi - lo) / 2;
-    if (feasible(mid)) hi = mid;                    // mid works → try smaller (minimize)
-    else lo = mid + 1;                              // mid doesn't work → need larger
-}
-return lo;
+```python
+# Template
+lo, hi = MIN_POSSIBLE_ANSWER, MAX_POSSIBLE_ANSWER
+while lo < hi:                                      # lo < hi — converges to single answer
+    mid = (lo + hi) // 2
+    if feasible(mid):
+        hi = mid                                    # mid works → try smaller (minimize)
+    else:
+        lo = mid + 1                                # mid doesn't work → need larger
+return lo
 
-// feasible() checks: "can we achieve the goal with value = mid?"
+# feasible() checks: "can we achieve the goal with value = mid?"
 
-// Example — Koko Eating Bananas: can Koko eat all piles in H hours at speed k?
-boolean feasible(int[] piles, int k, int H) {
-    int hours = 0;
-    for (int pile : piles) hours += (pile + k - 1) / k;   // ceiling division
-    return hours <= H;
-}
-// lo = 1, hi = max(piles)
+# Example — Koko Eating Bananas: can Koko eat all piles in h hours at speed k?
+def feasible(piles: list[int], k: int, h: int) -> bool:
+    hours = sum((pile + k - 1) // k for pile in piles)   # ceiling division
+    return hours <= h
+# lo = 1, hi = max(piles)
 ```
 
-⚠️ Watch out: ceiling division = `(value + divisor - 1) / divisor`. Don't use `Math.ceil((double)value / divisor)` — floating point errors will haunt you.
+⚠️ Watch out: ceiling division = `(value + divisor - 1) // divisor` or `-(-value // divisor)`. Don't use `math.ceil(value / divisor)` — float rounding breaks on large values.
+⚠️ For MAXIMIZE problems, flip it: `mid = (lo + hi + 1) // 2`, `if feasible(mid): lo = mid else: hi = mid - 1` — without the `+1` the loop never terminates.
 
 ---
 
@@ -131,31 +140,34 @@ boolean feasible(int[] piles, int k, int H) {
 # Real world: a sorted list that got cut and rearranged — one half is still sorted.
 # Key insight: one of the two halves [lo,mid] or [mid,hi] is ALWAYS sorted. Check which one.
 
-```java
-// Search in Rotated Sorted Array
-int lo = 0, hi = arr.length - 1;
-while (lo <= hi) {
-    int mid = lo + (hi - lo) / 2;
-    if (arr[mid] == target) return mid;
+```python
+# Search in Rotated Sorted Array
+lo, hi = 0, len(arr) - 1
+while lo <= hi:
+    mid = (lo + hi) // 2
+    if arr[mid] == target:
+        return mid
+    if arr[lo] <= arr[mid]:                          # LEFT half is sorted
+        if arr[lo] <= target < arr[mid]:
+            hi = mid - 1                             # target in left
+        else:
+            lo = mid + 1                             # target in right
+    else:                                            # RIGHT half is sorted
+        if arr[mid] < target <= arr[hi]:
+            lo = mid + 1                             # target in right
+        else:
+            hi = mid - 1                             # target in left
+return -1
 
-    if (arr[lo] <= arr[mid]) {                       // LEFT half is sorted
-        if (arr[lo] <= target && target < arr[mid]) hi = mid - 1;   // target in left
-        else lo = mid + 1;                           // target in right
-    } else {                                         // RIGHT half is sorted
-        if (arr[mid] < target && target <= arr[hi]) lo = mid + 1;   // target in right
-        else hi = mid - 1;                           // target in left
-    }
-}
-return -1;
-
-// Find Minimum in Rotated Array
-int lo = 0, hi = arr.length - 1;
-while (lo < hi) {
-    int mid = lo + (hi - lo) / 2;
-    if (arr[mid] > arr[hi]) lo = mid + 1;            // min is in right half
-    else hi = mid;                                    // mid could be min
-}
-return arr[lo];
+# Find Minimum in Rotated Array
+lo, hi = 0, len(arr) - 1
+while lo < hi:
+    mid = (lo + hi) // 2
+    if arr[mid] > arr[hi]:
+        lo = mid + 1                                 # min is in right half
+    else:
+        hi = mid                                     # mid could be min
+return arr[lo]
 ```
 
 ⚠️ Watch out: use `arr[lo] <= arr[mid]` with `<=` to handle the case where `lo == mid` (2-element array). Using `<` misses this edge case.
@@ -165,45 +177,48 @@ return arr[lo];
 ## ── 2D MATRIX BINARY SEARCH ─────────────────────────────────────────────────
 # Treat the entire 2D matrix as a 1D sorted array.
 
-```java
-// Matrix where each row is sorted AND first element of next row > last of current
-int m = matrix.length, n = matrix[0].length;
-int lo = 0, hi = m * n - 1;
-
-while (lo <= hi) {
-    int mid = lo + (hi - lo) / 2;
-    int val = matrix[mid / n][mid % n];              // convert 1D index to 2D
-    if (val == target) return true;
-    else if (val < target) lo = mid + 1;
-    else hi = mid - 1;
-}
-return false;
+```python
+# Matrix where each row is sorted AND first element of next row > last of current
+m, n = len(matrix), len(matrix[0])
+lo, hi = 0, m * n - 1
+while lo <= hi:
+    mid = (lo + hi) // 2
+    r, c = divmod(mid, n)                            # convert 1D index to 2D
+    val = matrix[r][c]
+    if val == target:
+        return True
+    elif val < target:
+        lo = mid + 1
+    else:
+        hi = mid - 1
+return False
 ```
 
-⚠️ Watch out: `row = mid / n`, `col = mid % n`. This only works when the matrix is fully sorted end-to-end (LeetCode 74). Not for LeetCode 240 (each row/col sorted separately).
+⚠️ Watch out: `row, col = divmod(mid, n)` (divide by COLUMN count). This only works when the matrix is fully sorted end-to-end (LeetCode 74). Not for LeetCode 240 (each row/col sorted separately).
 
 ---
 
 ## ── FIND PEAK ELEMENT ────────────────────────────────────────────────────────
 # Key insight: if arr[mid] < arr[mid+1], a peak exists in the right half (always move toward uphill).
 
-```java
-int lo = 0, hi = arr.length - 1;
-while (lo < hi) {
-    int mid = lo + (hi - lo) / 2;
-    if (arr[mid] < arr[mid + 1]) lo = mid + 1;      // uphill → peak is right
-    else hi = mid;                                    // downhill → peak is here or left
-}
-return lo;
+```python
+lo, hi = 0, len(arr) - 1
+while lo < hi:
+    mid = (lo + hi) // 2
+    if arr[mid] < arr[mid + 1]:
+        lo = mid + 1                                 # uphill → peak is right
+    else:
+        hi = mid                                     # downhill → peak is here or left
+return lo
 ```
 
 ---
 
 ## Your Recurring Mistakes — Group 5
-- **Overflow**: using `(lo + hi) / 2` instead of `lo + (hi - lo) / 2`
-- **Lower bound**: using `hi = arr.length - 1` instead of `hi = arr.length`
+- **Division**: using `/` instead of `//` for `mid` — float index → TypeError
+- **Lower bound**: using `hi = len(arr) - 1` instead of `hi = len(arr)`
 - **Lower bound**: using `lo <= hi` instead of `lo < hi`
-- **Search on answer**: using floating point ceiling instead of integer ceiling `(v + d - 1) / d`
+- **Search on answer**: using `math.ceil(a / b)` instead of integer ceiling `(v + d - 1) // d`
 - **Rotated array**: using `<` instead of `<=` in `arr[lo] <= arr[mid]` — misses 2-element edge case
 - **First occurrence**: returning immediately on match instead of saving + continuing left
 

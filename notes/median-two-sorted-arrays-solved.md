@@ -45,8 +45,8 @@ ensure nums1 is the shorter array
 m = nums1.length, n = nums2.length
 left=0, right=m
 while left <= right:
-    i = (left + right) / 2         // partition in nums1
-    j = (m + n + 1) / 2 - i       // partition in nums2
+    i = (left + right) / 2         # partition in nums1
+    j = (m + n + 1) / 2 - i       # partition in nums2
 
     maxLeftA = i==0 ? -INF : nums1[i-1]
     minRightA = i==m ? +INF : nums1[i]
@@ -54,7 +54,7 @@ while left <= right:
     minRightB = j==n ? +INF : nums2[j]
 
     if maxLeftA <= minRightB AND maxLeftB <= minRightA:
-        // correct partition
+        # correct partition
         if (m+n) % 2 == 1: return max(maxLeftA, maxLeftB)
         else: return (max(maxLeftA,maxLeftB) + min(minRightA,minRightB)) / 2.0
     elif maxLeftA > minRightB: right = i - 1
@@ -67,7 +67,7 @@ while left <= right:
 
 ## Watch Out For
 - Always binary search on the SHORTER array — swap if needed
-- Use `Integer.MIN_VALUE` / `Integer.MAX_VALUE` for out-of-bounds sentinel
+- Use `-math.inf` / `math.inf` for out-of-bounds sentinel
 - `j = (m+n+1)/2 - i` uses `+1` to handle both odd and even total lengths
 - Condition: `maxLeftA <= minRightB` AND `maxLeftB <= minRightA`
 
@@ -84,29 +84,30 @@ maxLeftB=B[0]=2, minRightB=+INF
 ```
 
 ## Boilerplate Template
-```java
-class Solution {
-    public double findMedianSortedArrays(int[] nums1, int[] nums2) {
-        if (nums1.length > nums2.length) return findMedianSortedArrays(nums2, nums1);
-        int m = nums1.length, n = nums2.length;
-        int left = 0, right = m;
+```python
+class Solution:
+    def findMedianSortedArrays(self, nums1: list[int], nums2: list[int]) -> float:
+        if len(nums1) > len(nums2):
+            return self.findMedianSortedArrays(nums2, nums1)
+        m, n = len(nums1), len(nums2)
+        left, right = 0, m
 
-        while (left <= right) {
-            int i = (left + right) / 2;
-            int j = (m + n + 1) / 2 - i;
+        while left <= right:
+            i = (left + right) // 2
+            j = (m + n + 1) // 2 - i
 
-            int maxLeftA  = (i == 0) ? Integer.MIN_VALUE : nums1[i - 1];
-            int minRightA = (i == m) ? Integer.MAX_VALUE : nums1[i];
-            int maxLeftB  = (j == 0) ? Integer.MIN_VALUE : nums2[j - 1];
-            int minRightB = (j == n) ? Integer.MAX_VALUE : nums2[j];
+            max_left_a = -math.inf if i == 0 else nums1[i - 1]
+            min_right_a = math.inf if i == m else nums1[i]
+            max_left_b = -math.inf if j == 0 else nums2[j - 1]
+            min_right_b = math.inf if j == n else nums2[j]
 
-            if (maxLeftA <= minRightB && maxLeftB <= minRightA) {
-                if ((m + n) % 2 == 1) return Math.max(maxLeftA, maxLeftB);
-                return (Math.max(maxLeftA, maxLeftB) + Math.min(minRightA, minRightB)) / 2.0;
-            } else if (maxLeftA > minRightB) right = i - 1;
-            else left = i + 1;
-        }
-        return -1;
-    }
-}
+            if max_left_a <= min_right_b and max_left_b <= min_right_a:
+                if (m + n) % 2 == 1:
+                    return max(max_left_a, max_left_b)
+                return (max(max_left_a, max_left_b) + min(min_right_a, min_right_b)) / 2
+            elif max_left_a > min_right_b:
+                right = i - 1
+            else:
+                left = i + 1
+        return -1
 ```

@@ -29,11 +29,11 @@ Iterate tokens. If token is a number, push. If operator, pop `b` then `a` (so `a
 │ Pop b FIRST, then a                │ Stack is LIFO — b was pushed after a.   │
 │ (b = second operand)               │ For "4 3 -": a=4, b=3, result=4-3=1   │
 ├────────────────────────────────────┼─────────────────────────────────────────┤
-│ Integer division truncates toward  │ Java default int division truncates     │
-│ zero (not floor)                   │ toward zero — matches problem spec      │
+│ Integer division truncates toward  │ Python `//` FLOORS (-7 // 2 == -4) —    │
+│ zero (not floor)                   │ use int(a / b) to truncate toward zero  │
 ├────────────────────────────────────┼─────────────────────────────────────────┤
-│ Use equals() for string comparison │ Token is a String — use .equals()      │
-│                                    │ not == for operator check               │
+│ Check operator with `in` a set     │ int("-3") parses negatives; isdigit()   │
+│                                    │ would misread "-3" as an operator       │
 └────────────────────────────────────┴─────────────────────────────────────────┘
 ```
 
@@ -44,8 +44,8 @@ for each token in tokens:
     if token is number:
         stack.push(parseInt(token))
     else:
-        b = stack.pop()   // second operand (pushed later)
-        a = stack.pop()   // first operand
+        b = stack.pop()   # second operand (pushed later)
+        a = stack.pop()   # first operand
         if token == "+": stack.push(a + b)
         if token == "-": stack.push(a - b)
         if token == "*": stack.push(a * b)
@@ -59,8 +59,8 @@ return stack.pop()
 
 ## Watch Out For
 - Pop order: `b = pop()`, `a = pop()` → compute `a op b` (not `b op a`)
-- Use `Integer.parseInt` (handles negative numbers like "-3")
-- Use `switch` or `.equals()` for operator comparison
+- Use `int(token)` (handles negative numbers like "-3") — don't test `token.isdigit()`, it's False for "-3"
+- Division must truncate toward zero: `int(a / b)`, NOT `a // b` (`-7 // 2 == -4` in Python)
 
 ## Dry Run
 `["2","1","+","3","*"]` → expected 9
@@ -74,22 +74,19 @@ Return 9 ✓
 ```
 
 ## Boilerplate Template
-```java
-import java.util.*;
-
-class Solution {
-    public int evalRPN(String[] tokens) {
-        Deque<Integer> stack = new ArrayDeque<>();
-        for (String token : tokens) {
-            switch (token) {
-                case "+" -> { int b = stack.pop(), a = stack.pop(); stack.push(a + b); }
-                case "-" -> { int b = stack.pop(), a = stack.pop(); stack.push(a - b); }
-                case "*" -> { int b = stack.pop(), a = stack.pop(); stack.push(a * b); }
-                case "/" -> { int b = stack.pop(), a = stack.pop(); stack.push(a / b); }
-                default  -> stack.push(Integer.parseInt(token));
-            }
-        }
-        return stack.pop();
-    }
-}
+```python
+class Solution:
+    def evalRPN(self, tokens: list[str]) -> int:
+        stack: list[int] = []
+        for token in tokens:
+            if token in {"+", "-", "*", "/"}:
+                b, a = stack.pop(), stack.pop()   # b popped FIRST — order matters for - and /
+                match token:
+                    case "+": stack.append(a + b)
+                    case "-": stack.append(a - b)
+                    case "*": stack.append(a * b)
+                    case "/": stack.append(int(a / b))  # truncate toward zero, NOT a // b
+            else:
+                stack.append(int(token))
+        return stack.pop()
 ```

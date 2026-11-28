@@ -46,11 +46,11 @@ for r in 0..8:
         digit = board[r][c]
         boxIdx = (r/3)*3 + (c/3)
         if digit in rows[r] OR cols[c] OR boxes[boxIdx]:
-            return false
+            return False
         rows[r].add(digit)
         cols[c].add(digit)
         boxes[boxIdx].add(digit)
-return true
+return True
 ```
 
 ## Complexity
@@ -67,35 +67,28 @@ return true
 board[0][0] = '5', r=0, c=0, boxIdx=0
 rows[0]={5}, cols[0]={5}, boxes[0]={5}
 
-board[0][3] = '5' → rows[0] already has 5 → return false ✓
+board[0][3] = '5' → rows[0] already has 5 → return False ✓
 ```
 
 ## Boilerplate Template
-```java
-import java.util.*;
+```python
+class Solution:
+    def isValidSudoku(self, board: list[list[str]]) -> bool:
+        rows = [set() for _ in range(9)]   # NOT [set()] * 9 — that's 9 refs to ONE set
+        cols = [set() for _ in range(9)]
+        boxes = [set() for _ in range(9)]
 
-class Solution {
-    public boolean isValidSudoku(char[][] board) {
-        Set<Character>[] rows = new HashSet[9];
-        Set<Character>[] cols = new HashSet[9];
-        Set<Character>[] boxes = new HashSet[9];
-        for (int i = 0; i < 9; i++) {
-            rows[i] = new HashSet<>();
-            cols[i] = new HashSet<>();
-            boxes[i] = new HashSet<>();
-        }
+        for r in range(9):
+            for c in range(9):
+                d = board[r][c]
+                if d == ".":
+                    continue
 
-        for (int r = 0; r < 9; r++) {
-            for (int c = 0; c < 9; c++) {
-                char d = board[r][c];
-                if (d == '.') continue;
-
-                int boxIdx = (r / 3) * 3 + (c / 3);
-                if (!rows[r].add(d) || !cols[c].add(d) || !boxes[boxIdx].add(d))
-                    return false; // add() returns false if already present
-            }
-        }
-        return true;
-    }
-}
+                box_idx = (r // 3) * 3 + (c // 3)
+                if d in rows[r] or d in cols[c] or d in boxes[box_idx]:
+                    return False  # set.add() returns None — must check membership explicitly
+                rows[r].add(d)
+                cols[c].add(d)
+                boxes[box_idx].add(d)
+        return True
 ```

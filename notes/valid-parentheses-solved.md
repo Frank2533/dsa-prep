@@ -19,15 +19,15 @@ Like checking if all open folders on a computer have matching close operations �
 Push open brackets onto a stack. On every closing bracket, the top of the stack must be its matching open bracket. Stack must be empty at the end.
 
 ## Approach
-Use a stack and a map from opening → closing brackets. For each character: if `containsKey(c)` it's an open bracket → push; else it's closing → check `bmap.get(stack.peek()).equals(c)`, pop if match else return false. After loop, stack must be empty.
+Use a stack and a map from opening → closing brackets. For each character: if `c in bmap` it's an open bracket → push; else it's closing → check `bmap[stack[-1]] == c`, pop if match else return false. After loop, stack must be empty.
 
 ## Mental Model
 ```
 ┌──────────────────────────────────┬───────────────────────────────────────────┐
 │ Decision                         │ Why                                       │
 ├──────────────────────────────────┼───────────────────────────────────────────┤
-│ Map open → closing               │ containsKey(c) tells you it's an open     │
-│ '(' → ')', '[' → ']', '{' → '}' │ bracket — avoids NPE on closing keys      │
+│ Map open → closing               │ `c in bmap` tells you it's an open        │
+│ '(' → ')', '[' → ']', '{' → '}' │ bracket — avoids KeyError on closers      │
 ├──────────────────────────────────┼───────────────────────────────────────────┤
 │ Check stack empty before peek    │ "]" or ")..." with empty stack → false    │
 │                                  │ avoids EmptyStackException                │
@@ -42,9 +42,9 @@ Use a stack and a map from opening → closing brackets. For each character: if 
 stack = []
 map = {'(':')', '[':']', '{':'}'}
 for each char c in s:
-    if map.containsKey(c): push c       // open bracket
+    if map.containsKey(c): push c       # open bracket
     else:
-        if stack empty OR map.get(stack.peek()) != c: return false
+        if stack empty OR map.get(stack.peek()) != c: return False
         pop stack
 return stack.isEmpty()
 ```
@@ -67,26 +67,22 @@ Input: `"({[]})"`
 ']' → map[']']='[', top='[' ✓ → pop → stack: ['(', '{']
 '}' → map['}']='{', top='{' ✓ → pop → stack: ['(']
 ')' → map[')']]='(', top='(' ✓ → pop → stack: []
-return stack.isEmpty() = true ✓
+return stack.isEmpty() = True ✓
 ```
 
 ## Boilerplate Template
-```java
-import java.util.*;
+```python
+class Solution:
+    def isValid(self, s: str) -> bool:
+        bmap = {"(": ")", "{": "}", "[": "]"}
+        stack: list[str] = []
 
-class Solution {
-    public boolean isValid(String s) {
-        Map<Character, Character> bmap = Map.of('(', ')', '{', '}', '[', ']');
-        Stack<Character> stack = new Stack<>();
-
-        for (char c : s.toCharArray()) {
-            if (bmap.containsKey(c)) stack.push(c);
-            else {
-                if (!stack.isEmpty() && bmap.get(stack.peek()).equals(c)) stack.pop();
-                else return false;
-            }
-        }
-        return stack.isEmpty();
-    }
-}
+        for c in s:
+            if c in bmap:
+                stack.append(c)
+            elif stack and bmap[stack[-1]] == c:
+                stack.pop()
+            else:
+                return False
+        return not stack
 ```

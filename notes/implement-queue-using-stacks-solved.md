@@ -77,31 +77,28 @@ pop(): outbox empty → transfer: outbox=[3], inbox=[] → pop=3 ✓
 ```
 
 ## Boilerplate Template
-```java
-import java.util.*;
+```python
+class MyQueue:
+    def __init__(self):
+        self.inbox: list[int] = []
+        self.outbox: list[int] = []
 
-class MyQueue {
-    private final Deque<Integer> inbox = new ArrayDeque<>();
-    private final Deque<Integer> outbox = new ArrayDeque<>();
+    def push(self, x: int) -> None:
+        self.inbox.append(x)
 
-    public void push(int x) { inbox.push(x); }
+    def pop(self) -> int:
+        self._transfer()
+        return self.outbox.pop()
 
-    public int pop() {
-        transfer();
-        return outbox.pop();
-    }
+    def peek(self) -> int:
+        self._transfer()
+        return self.outbox[-1]
 
-    public int peek() {
-        transfer();
-        return outbox.peek();
-    }
+    def empty(self) -> bool:
+        return not self.inbox and not self.outbox
 
-    public boolean empty() { return inbox.isEmpty() && outbox.isEmpty(); }
-
-    private void transfer() {
-        if (outbox.isEmpty()) {
-            while (!inbox.isEmpty()) outbox.push(inbox.pop());
-        }
-    }
-}
+    def _transfer(self) -> None:
+        if not self.outbox:  # only refill when outbox is empty
+            while self.inbox:
+                self.outbox.append(self.inbox.pop())
 ```

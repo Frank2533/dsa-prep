@@ -30,7 +30,7 @@ Iterate. When current node has a child: save `next`. Find the tail of the child'
 │                                      │ is lost if not saved                  │
 ├──────────────────────────────────────┼───────────────────────────────────────┤
 │ Find tail of child chain             │ Need end of child's subtree to        │
-│ (while tail.next != null)            │ reconnect to the saved next           │
+│ (while tail.next)                    │ reconnect to the saved next           │
 ├──────────────────────────────────────┼───────────────────────────────────────┤
 │ Null the child pointer after inline  │ Problem requires child=null after     │
 │                                      │ flattening                            │
@@ -40,22 +40,22 @@ Iterate. When current node has a child: save `next`. Find the tail of the child'
 ## Pseudocode
 ```
 curr = head
-while curr != null:
-    if curr.child != null:
+while curr is not None:
+    if curr.child is not None:
         next = curr.next
         child = curr.child
         tail = child
-        while tail.next != null: tail = tail.next
+        while tail.next is not None: tail = tail.next
 
-        // connect curr → child
+        # connect curr → child
         curr.next = child
         child.prev = curr
 
-        // connect tail → next
+        # connect tail → next
         tail.next = next
-        if next != null: next.prev = tail
+        if next is not None: next.prev = tail
 
-        curr.child = null  // clear child pointer
+        curr.child = None  # clear child pointer
 
     curr = curr.next
 return head
@@ -81,37 +81,35 @@ curr=3: child=7, next=4
   tail of 7-8-9 = 9
   3→7 (3.next=7, 7.prev=3)
   9→4 (9.next=4, 4.prev=9)
-  3.child=null
+  3.child=None
 List: 1-2-3-7-8-9-4-5 ✓
 ```
 
 ## Boilerplate Template
-```java
-class Solution {
-    public Node flatten(Node head) {
-        Node curr = head;
-        while (curr != null) {
-            if (curr.child != null) {
-                Node next = curr.next;
-                Node child = curr.child;
+```python
+class Solution:
+    def flatten(self, head: "Node | None") -> "Node | None":
+        curr = head
+        while curr:
+            if curr.child:
+                nxt = curr.next
+                child = curr.child
 
-                // find tail of child's chain
-                Node tail = child;
-                while (tail.next != null) tail = tail.next;
+                # find tail of child's chain
+                tail = child
+                while tail.next:
+                    tail = tail.next
 
-                // connect curr → child
-                curr.next = child;
-                child.prev = curr;
+                # connect curr → child
+                curr.next = child
+                child.prev = curr
 
-                // connect tail → next
-                tail.next = next;
-                if (next != null) next.prev = tail;
+                # connect tail → next
+                tail.next = nxt
+                if nxt:
+                    nxt.prev = tail
 
-                curr.child = null; // clear child pointer
-            }
-            curr = curr.next;
-        }
-        return head;
-    }
-}
+                curr.child = None  # clear child pointer
+            curr = curr.next
+        return head
 ```

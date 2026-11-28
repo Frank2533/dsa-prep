@@ -70,18 +70,12 @@ Result: [1, 3, 12, 0, 0] ✓
 ```
 
 ## Boilerplate Template
-```java
-class Solution {
-    public void moveZeroes(int[] nums) {
-        int left = 0;
-        for (int right = 0; right < nums.length; right++) {
-            if (nums[right] != 0) {
-                int tmp = nums[left];
-                nums[left] = nums[right];
-                nums[right] = tmp;
-                left++;
-            }
-        }
-    }
-}
+```python
+class Solution:
+    def moveZeroes(self, nums: list[int]) -> None:
+        left = 0
+        for right in range(len(nums)):
+            if nums[right] != 0:
+                nums[left], nums[right] = nums[right], nums[left]
+                left += 1
 ```

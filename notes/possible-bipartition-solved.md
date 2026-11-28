@@ -31,9 +31,9 @@ for each uncolored node:
     BFS from that node, color it 1
     for each neighbor:
         if uncolored → assign opposite color, enqueue
-        if same color as current → return false
+        if same color as current → return False
 
-return true
+return True
 ```
 
 ## Dry Run
@@ -55,7 +55,7 @@ return true
 
 ## Why No Level-Order Traversal in Bipartite BFS
 
-In typical BFS (shortest path, tree levels) you care about **distance** — you process level by level using `size = queue.size()` to separate them.
+In typical BFS (shortest path, tree levels) you care about **distance** — you process level by level using `size = len(queue)` to separate them.
 
 In bipartite BFS, you don't care about levels at all. You only care about one thing:
 > When I visit a node, give it the **opposite color** of whoever enqueued it.
@@ -68,7 +68,7 @@ The `color[]` array **replaces** level tracking entirely — even depth = group 
 ├──────────────────────┼──────────────────────────────┼──────────────────────────────┤
 │ Goal                 │ Track distance/depth         │ Track group assignment       │
 │ Cares about levels?  │ Yes                          │ No                           │
-│ Extra bookkeeping    │ size = queue.size() loop     │ Just the color[] array       │
+│ Extra bookkeeping    │ size = len(queue) loop       │ Just the color[] array       │
 │ When to act          │ After processing full level  │ Immediately when dequeuing   │
 └──────────────────────┴──────────────────────────────┴──────────────────────────────┘
 ```

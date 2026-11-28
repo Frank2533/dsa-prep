@@ -46,10 +46,10 @@ count = 0
 
 for interval in intervals[1..]:
     if interval.start >= prevEnd:
-        prevEnd = interval.end   // no overlap, accept this interval
+        prevEnd = interval.end   # no overlap, accept this interval
     else:
-        count++                   // overlap: remove current, keep earlier end
-        // prevEnd stays unchanged (the earlier-ending is already recorded)
+        count++                   # overlap: remove current, keep earlier end
+        # prevEnd stays unchanged (the earlier-ending is already recorded)
 
 return count
 ```
@@ -75,23 +75,17 @@ Result: 1 removal ✓
 ```
 
 ## Boilerplate Template
-```java
-import java.util.*;
+```python
+class Solution:
+    def eraseOverlapIntervals(self, intervals: list[list[int]]) -> int:
+        intervals.sort(key=lambda x: x[1])  # sort by end time
+        count, prev_end = 0, intervals[0][1]
 
-class Solution {
-    public int eraseOverlapIntervals(int[][] intervals) {
-        Arrays.sort(intervals, (a, b) -> a[1] - b[1]); // sort by end time
-        int count = 0, prevEnd = intervals[0][1];
-
-        for (int i = 1; i < intervals.length; i++) {
-            if (intervals[i][0] >= prevEnd) {
-                prevEnd = intervals[i][1]; // no overlap, advance boundary
-            } else {
-                count++; // overlap — remove this interval (later-ending one)
-                // prevEnd stays unchanged (earlier-ending interval is kept)
-            }
-        }
-        return count;
-    }
-}
+        for start, end in intervals[1:]:
+            if start >= prev_end:
+                prev_end = end  # no overlap, advance boundary
+            else:
+                count += 1      # overlap — remove this interval (later-ending one)
+                # prev_end stays unchanged (earlier-ending interval is kept)
+        return count
 ```

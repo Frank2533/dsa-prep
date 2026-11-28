@@ -48,7 +48,7 @@ return count
 
 dfs(r, c):
     if out-of-bounds OR grid[r][c] != '1': return
-    grid[r][c] = '0'    // mark visited
+    grid[r][c] = '0'    # mark visited
     dfs(r+1,c); dfs(r-1,c); dfs(r,c+1); dfs(r,c-1)
 ```
 
@@ -73,34 +73,24 @@ Result: 2 ✓
 ```
 
 ## Boilerplate Template
-```java
-class Solution {
-    int[][] directions = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
-    int rows, cols;
+```python
+class Solution:
+    def numIslands(self, grid: list[list[str]]) -> int:
+        rows, cols = len(grid), len(grid[0])
+        directions = ((-1, 0), (1, 0), (0, -1), (0, 1))
 
-    public int numIslands(char[][] grid) {
-        rows = grid.length;
-        cols = grid[0].length;
-        var islandCount = 0;
+        def dfs(r: int, c: int) -> None:
+            if not (0 <= r < rows and 0 <= c < cols) or grid[r][c] != "1":
+                return
+            grid[r][c] = "0"
+            for dr, dc in directions:
+                dfs(r + dr, c + dc)
 
-        for (var r = 0; r < rows; r++) {
-            for (var c = 0; c < cols; c++) {
-                if (grid[r][c] == '1') {
-                    dfs(grid, r, c);
-                    islandCount++;
-                }
-            }
-        }
-        return islandCount;
-    }
-
-    private void dfs(char[][] grid, int r, int c) {
-        if (r < 0 || c < 0 || r >= rows || c >= cols || grid[r][c] != '1') return;
-        grid[r][c] = '0';
-        for (int[] dir : directions) {
-            int nr = r + dir[0], nc = c + dir[1];
-            dfs(grid, nr, nc);
-        }
-    }
-}
+        island_count = 0
+        for r in range(rows):
+            for c in range(cols):
+                if grid[r][c] == "1":  # grid holds STRINGS "1"/"0", not ints
+                    dfs(r, c)
+                    island_count += 1
+        return island_count
 ```

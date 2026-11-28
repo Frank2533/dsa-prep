@@ -25,28 +25,30 @@ Recurse through the tree. Return a node the moment you find p or q. After recurs
 ## Pseudocode
 ```
 lca(node, p, q):
-    if node == null → return null
+    if node is None → return None
     if node == p or node == q → return node
 
     left  = lca(node.left, p, q)
     right = lca(node.right, p, q)
 
-    if left != null and right != null → return node  (p and q on opposite sides)
-    return left != null ? left : right               (one side has both)
+    if left is not None and right is not None → return node  (p and q on opposite sides)
+    return left or right               (one side has both)
 ```
 
 ## Boilerplate Template
-```java
-private TreeNode lca(TreeNode node, TreeNode p, TreeNode q) {
-    if (node == null) return null;
-    if (node == p || node == q) return node;
+```python
+def lca(self, node: TreeNode | None, p: TreeNode, q: TreeNode) -> TreeNode | None:
+    if not node:
+        return None
+    if node is p or node is q:
+        return node
 
-    var left  = lca(node.left, p, q);
-    var right = lca(node.right, p, q);
+    left = self.lca(node.left, p, q)
+    right = self.lca(node.right, p, q)
 
-    if (left != null && right != null) return node;
-    return left != null ? left : right;
-}
+    if left and right:
+        return node
+    return left or right
 ```
 
 ## Complexity
@@ -74,8 +76,8 @@ private TreeNode lca(TreeNode node, TreeNode p, TreeNode q) {
 **Case 1: p=5, q=4 (one is ancestor of the other)**
 ```
 lca(3) → lca(5) → finds p=5, returns 5 immediately (never searches under 5)
-       → lca(1) → searches entire right subtree, returns null
-left=5, right=null → return 5 ✓
+       → lca(1) → searches entire right subtree, returns None
+left=5, right=None → return 5 ✓
 ```
 4 is never explicitly found — but since 5 is returned and 4 lives under 5, 5 IS the LCA.
 
@@ -83,7 +85,7 @@ left=5, right=null → return 5 ✓
 ```
 lca(3) → lca(5) → returns 5
        → lca(1) → returns 1
-left=5, right=1 → both non-null → return 3 ✓
+left=5, right=1 → both non-None → return 3 ✓
 ```
 
 ## Mental Model — Why return early when you find p or q?
