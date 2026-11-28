@@ -35,7 +35,7 @@ claude              # opens Claude Code with the coaching system loaded
 /start              # coach tells you what to work on
 ```
 
-**Starting fresh?** The repo ships with 95 solved problems already in `notes/REVIEW.md`. To start your own clean slate:
+**Starting fresh?** This copy is already reset: the tracking tables are empty, and the original author's 105 solved cards live in `notes/reference/` as read-only Python examples. To reset again later:
 
 ```bash
 # keep the cheatsheets and templates, wipe the progress tables
@@ -114,7 +114,8 @@ Sprint Mode runs Day+1 and Day+3 reviews as timed recall drills before showing t
 notes/REVIEW.md                   ←  Master SRS tracking table (source of truth)
 notes/GRADUATED.md                ←  Problems cycled out of active review
 notes/GAP-DRILLS.md               ←  Pattern gap tracker — muscle vs conceptual drills
-notes/[problem]-solved.md         ←  Pattern cards for every solved problem (95+)
+notes/[problem]-solved.md         ←  Pattern cards for every problem YOU solve
+notes/reference/                  ←  Original author's 105 worked cards (examples, not tracked)
 notes/cheatsheets/                ←  8 pattern group cheatsheets + keyword index
 templates/post-solve-checklist.md ←  Post-solve procedure (card, SRS, cheatsheet sync)
 ```

@@ -340,7 +340,8 @@ lst.pop(); lst.pop(0)                    # pop(0) is O(n) — use deque for queu
 
 ---
 
-## Your Recurring Mistakes — Group 1
+## Common Mistakes — Group 1
+# (from the original author's history — add your own as reviews surface them)
 - **Prefix sum**: forgetting size is `n+1`, not `n`
 - **Sliding window size**: using `right - left` instead of `right - left + 1`
 - **Skip condition in two pointer**: inner while missing `left < right` guard
@@ -348,8 +349,8 @@ lst.pop(); lst.pop(0)                    # pop(0) is O(n) — use deque for queu
 
 ---
 
-## Solved Card Examples
-- Two Pointer: `valid-palindrome-solved.md` · `triplet-sum-to-zero-solved.md`
-- Sliding Window: `minimum-window-substring-solved.md` · `find-all-anagrams-solved.md`
-- Prefix Sum: `subarray-sum-equals-k-solved.md` · `range-sum-query-immutable-solved.md`
-- Intervals: `merge-intervals-solved.md` · `non-overlapping-intervals-solved.md`
+## Reference Card Examples (notes/reference/)
+- Two Pointer: `reference/valid-palindrome-solved.md` · `reference/triplet-sum-to-zero-solved.md`
+- Sliding Window: `reference/minimum-window-substring-solved.md` · `reference/find-all-anagrams-solved.md`
+- Prefix Sum: `reference/subarray-sum-equals-k-solved.md` · `reference/range-sum-query-immutable-solved.md`
+- Intervals: `reference/merge-intervals-solved.md` · `reference/non-overlapping-intervals-solved.md`

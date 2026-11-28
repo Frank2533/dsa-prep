@@ -215,7 +215,8 @@ hi: list[int] = []   # min-heap — upper half
 
 ---
 
-## Your Recurring Mistakes — Group 2
+## Common Mistakes — Group 2
+# (from the original author's history — add your own as reviews surface them)
 - **Queue type**: using `list.pop(0)` instead of `deque.popleft()` — silent O(n) per pop
 - **Monotonic stack**: storing values instead of indices — can't fill result array
 - **Level-order BFS**: reading `len(queue)` inside the loop instead of snapshotting it before
@@ -224,10 +225,10 @@ hi: list[int] = []   # min-heap — upper half
 
 ---
 
-## Solved Card Examples
-- Stack: `evaluate-reverse-polish-notation-solved.md` · `valid-parentheses-solved.md`
-- Monotonic Stack: `next-greater-element-i-solved.md` · `sliding-window-maximum-solved.md`
-- BFS level-order: `maximum-width-binary-tree-solved.md` · `binary-tree-right-side-view-solved.md`
-- Multi-source BFS: `rotting-oranges-solved.md` · `walls-and-gates-solved.md`
-- Heap: `merge-k-sorted-lists-solved.md` · `find-median-data-stream-solved.md`
-- BFS trick (carry-forward): `nested-list-weight-sum-ii-solved.md`
+## Reference Card Examples (notes/reference/)
+- Stack: `reference/evaluate-reverse-polish-notation-solved.md` · `reference/valid-parentheses-solved.md`
+- Monotonic Stack: `reference/next-greater-element-i-solved.md` · `reference/sliding-window-maximum-solved.md`
+- BFS level-order: `reference/maximum-width-binary-tree-solved.md` · `reference/binary-tree-right-side-view-solved.md`
+- Multi-source BFS: `reference/rotting-oranges-solved.md` · `reference/walls-and-gates-solved.md`
+- Heap: `reference/merge-k-sorted-lists-solved.md` · `reference/find-median-data-stream-solved.md`
+- BFS trick (carry-forward): `reference/nested-list-weight-sum-ii-solved.md`

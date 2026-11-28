@@ -214,7 +214,8 @@ return lo
 
 ---
 
-## Your Recurring Mistakes — Group 5
+## Common Mistakes — Group 5
+# (from the original author's history — add your own as reviews surface them)
 - **Division**: using `/` instead of `//` for `mid` — float index → TypeError
 - **Lower bound**: using `hi = len(arr) - 1` instead of `hi = len(arr)`
 - **Lower bound**: using `lo <= hi` instead of `lo < hi`
@@ -224,11 +225,11 @@ return lo
 
 ---
 
-## Solved Card Examples
-- Standard: `search-2d-matrix-solved.md`
-- First/Last: `find-first-last-position-sorted-array-solved.md`
-- Lower bound: `search-insert-position-solved.md`
-- Search on answer: `koko-eating-bananas-solved.md` · `cutting-wood-solved.md`
-- Rotated: `search-rotated-sorted-array-solved.md` · `find-minimum-rotated-sorted-array-solved.md`
-- Peak: `find-peak-element-solved.md`
-- Hard: `median-two-sorted-arrays-solved.md`
+## Reference Card Examples (notes/reference/)
+- Standard: `reference/search-2d-matrix-solved.md`
+- First/Last: `reference/find-first-last-position-sorted-array-solved.md`
+- Lower bound: `reference/search-insert-position-solved.md`
+- Search on answer: `reference/koko-eating-bananas-solved.md` · `reference/cutting-wood-solved.md`
+- Rotated: `reference/search-rotated-sorted-array-solved.md` · `reference/find-minimum-rotated-sorted-array-solved.md`
+- Peak: `reference/find-peak-element-solved.md`
+- Hard: `reference/median-two-sorted-arrays-solved.md`

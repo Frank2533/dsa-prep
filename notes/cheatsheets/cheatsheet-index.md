@@ -4,11 +4,11 @@
 ## G1 · Foundation  (group1-foundation.md)
 array, prefix sum, sort, fill               → § ARRAY
 hashmap, dict, frequency, counter, defaultdict → § HASHMAP
-complement lookup, two sum, target pair     → § HASHMAP              · two-sum-solved.md
-prefix sum + hashmap, subarray sum          → § HASHMAP              · subarray-sum-equals-k-solved.md
-hashset, intersection, two arrays           → § HASHSET              · intersection-of-two-arrays-solved.md
-hashset, cycle detection, seen tracking     → § HASHSET              · happy-number-solved.md
-hashset, sequence start, consecutive        → § HASHSET              · longest-consecutive-sequence-solved.md
+complement lookup, two sum, target pair     → § HASHMAP              · reference/two-sum-solved.md
+prefix sum + hashmap, subarray sum          → § HASHMAP              · reference/subarray-sum-equals-k-solved.md
+hashset, intersection, two arrays           → § HASHSET              · reference/intersection-of-two-arrays-solved.md
+hashset, cycle detection, seen tracking     → § HASHSET              · reference/happy-number-solved.md
+hashset, sequence start, consecutive        → § HASHSET              · reference/longest-consecutive-sequence-solved.md
 two pointer, opposite ends, slow fast       → § TWO POINTER
 sliding window, variable, fixed, anagram    → § SLIDING WINDOW
 intervals, merge, overlap, meeting rooms    → § INTERVALS
@@ -20,18 +20,18 @@ stack, deque, push pop peek                 → § STACK
 monotonic stack, next greater, next smaller → § MONOTONIC STACK
 bfs, queue, level order, unweighted path    → § QUEUE / BFS
 multi source bfs, rotting, walls gates      → § MULTI-SOURCE BFS
-bfs carry forward, inverse weight           → § QUEUE / BFS          · nested-list-weight-sum-ii-solved.md
+bfs carry forward, inverse weight           → § QUEUE / BFS          · reference/nested-list-weight-sum-ii-solved.md
 heap, heapq, k largest, k smallest, max-heap negate → § HEAP
-two heap, find median                       → § HEAP                 · find-median-data-stream-solved.md
+two heap, find median                       → § HEAP                 · reference/find-median-data-stream-solved.md
 
 ## G3 · Trees  (group3-trees.md)
 tree dfs, preorder, inorder, postorder      → § TREE DFS
-diameter, max path sum, global variable     → § POST-ORDER GLOBAL    · diameter-binary-tree-solved.md
+diameter, max path sum, global variable     → § POST-ORDER GLOBAL    · reference/diameter-binary-tree-solved.md
 balanced, sentinel, -1 pattern              → § DFS WITH SENTINEL
 bst, validate bst, infinity bounds          → § BST PATTERNS
-kth smallest, iterative inorder             → § BST PATTERNS         · kth-smallest-bst-solved.md
+kth smallest, iterative inorder             → § BST PATTERNS         · reference/kth-smallest-bst-solved.md
 level order tree, bfs tree                  → § TREE BFS
-vertical order, column tracking             → § TREE BFS             · vertical-order-traversal-solved.md
+vertical order, column tracking             → § TREE BFS             · reference/vertical-order-traversal-solved.md
 construct tree, build from traversals       → § CONSTRUCT TREE
 lca, lowest common ancestor                 → § LCA
 
@@ -45,14 +45,14 @@ dijkstra, weighted shortest path            → § DIJKSTRA
 union find, path compression                → § UNION-FIND
 mst, kruskal                               → § MST KRUSKAL
 mst, prim, connect all points              → § MST PRIM
-mst, prim, virtual node, well pipe        → § MST PRIM              · optimize-water-distribution-solved.md
+mst, prim, virtual node, well pipe        → § MST PRIM              · reference/optimize-water-distribution-solved.md
 
 ## G5 · Binary Search  (group5-binary-search.md)
 binary search, standard                     → § STANDARD
 first occurrence, leftmost                  → § FIRST OCC
 last occurrence, rightmost                  → § LAST OCC
-insertion point, lower bound                → § LOWER BOUND          · search-insert-position-solved.md
-search on answer, minimum speed, capacity   → § SEARCH ANSWER        · koko-eating-bananas-solved.md
+insertion point, lower bound                → § LOWER BOUND          · reference/search-insert-position-solved.md
+search on answer, minimum speed, capacity   → § SEARCH ANSWER        · reference/koko-eating-bananas-solved.md
 rotated array, find minimum rotated         → § ROTATED ARRAY
 peak element                               → § FIND PEAK
 2d matrix binary search                    → § 2D MATRIX
@@ -60,7 +60,7 @@ peak element                               → § FIND PEAK
 ## G6 · Backtracking  (group6-backtracking.md — built after 2nd backtracking problem)
 backtracking, subsets, permutations         → § SKELETON
 combination sum, n-queens                  → § COMBINATION / CONSTRAINT
-word search grid                           → § GRID SEARCH          · word-search-solved.md
+word search grid                           → § GRID SEARCH          · reference/word-search-solved.md
 
 ## G7 · DP  (group7-dp.md — built after 2nd DP problem)
 dp, 1d, house robber, coin change          → § 1D DP
@@ -68,6 +68,6 @@ dp, 2d, grid, lcs, edit distance           → § 2D DP
 dp, memoization, top-down                  → § MEMOIZATION
 
 ## G8 · Advanced  (group8-advanced.md)
-trie, insert search startswith              → § TRIE                 · implement-trie-solved.md
-trie wildcard, dot match                    → § TRIE WILDCARD        · design-add-search-words-solved.md
-heap design, sift up, sift down             → § HEAP DESIGN          · min-heap-construction-solved.md
+trie, insert search startswith              → § TRIE                 · reference/implement-trie-solved.md
+trie wildcard, dot match                    → § TRIE WILDCARD        · reference/design-add-search-words-solved.md
+heap design, sift up, sift down             → § HEAP DESIGN          · reference/min-heap-construction-solved.md

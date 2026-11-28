@@ -310,7 +310,7 @@ return total if connected == n else -1
 ### Variant — Virtual Node (well + pipe problems)
 # Use when: some nodes can self-source (e.g. build a well) AND connect via edges (pipes).
 # Trick: add virtual node 0 → every real node with cost = self-source cost. Run Prim's from 0.
-# Card: optimize-water-distribution-solved.md
+# Card: reference/optimize-water-distribution-solved.md
 
 ```python
 # add virtual node 0 connected to each house via well cost
@@ -338,7 +338,8 @@ min_heap = [(0, 0)]
 
 ---
 
-## Your Recurring Mistakes — Group 4
+## Common Mistakes — Group 4
+# (from the original author's history — add your own as reviews surface them)
 - **Graph setup**: forgetting both directions for undirected graphs
 - **DFS**: marking visited AFTER recursing instead of before
 - **Cycle directed**: not resetting `on_path[node] = False` on backtrack
@@ -349,13 +350,13 @@ min_heap = [(0, 0)]
 
 ---
 
-## Solved Card Examples
-- DFS / BFS: `number-of-islands-solved.md` · `clone-graph-solved.md`
-- Cycle + Components: `graph-valid-tree-solved.md` · `number-of-connected-components-solved.md`
-- Topological Sort: `course-schedule-solved.md`
-- Bipartite: `is-graph-bipartite-solved.md` · `possible-bipartition-solved.md`
-- Dijkstra: `dijkstras-shortest-path-solved.md`
-- Union-Find: `redundant-connection-solved.md`
-- MST Prim's Virtual Node: `optimize-water-distribution-solved.md`
-- BFS shortest path: `word-ladder-solved.md`
-- Multi-source: `pacific-atlantic-water-flow-solved.md` · `surrounded-regions-solved.md`
+## Reference Card Examples (notes/reference/)
+- DFS / BFS: `reference/number-of-islands-solved.md` · `reference/clone-graph-solved.md`
+- Cycle + Components: `reference/graph-valid-tree-solved.md` · `reference/number-of-connected-components-solved.md`
+- Topological Sort: `reference/course-schedule-solved.md`
+- Bipartite: `reference/is-graph-bipartite-solved.md` · `reference/possible-bipartition-solved.md`
+- Dijkstra: `reference/dijkstras-shortest-path-solved.md`
+- Union-Find: `reference/redundant-connection-solved.md`
+- MST Prim's Virtual Node: `reference/optimize-water-distribution-solved.md`
+- BFS shortest path: `reference/word-ladder-solved.md`
+- Multi-source: `reference/pacific-atlantic-water-flow-solved.md` · `reference/surrounded-regions-solved.md`

@@ -6,12 +6,10 @@ Your job is to teach new problems, run the learning flow, and save pattern cards
 Revision and SRS logic are handled separately via /review — never mix the two modes.
 
 ## My Profile
-- Target: Staff Engineer at MAANG
+- Target: Software Engineer at MAANG
+- Starting point: beginning DSA prep from scratch — teach fundamentals properly, don't assume prior pattern knowledge
 - Language: Python 3.12 (Python only — never write Java or any other language)
-- Current weak spots: Recursion, Advanced DSA topic like Graphs Segement Tree and DP
-
-## Temporary Priority Override
-If @notes/tesco_prep.md exists, its queue outranks normal `/start` and `/review-dsa` picks — check it first every session. Self-expires 2026-07-10; delete this section and the file once done.
+- Current weak spots: not known yet — discover them from MAANG ratings, review results and @notes/GAP-DRILLS.md, then write them here once a pattern shows up
 
 ## Daily Rhythm
 1. New problem first (30-40 min) — use `/start` to find what's next
@@ -95,4 +93,5 @@ When I solve it correctly (either my own solution or after seeing yours):
 - Also explain "What went well" and "What I did poorly"!
 
 ## Solved Problems
-@notes/ ← all solved pattern cards live here
+@notes/ ← all YOUR solved pattern cards live here
+@notes/reference/ ← the original author's worked Python cards — read-only examples, NOT part of my progress or SRS queue
