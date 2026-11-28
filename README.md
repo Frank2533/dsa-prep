@@ -1,6 +1,6 @@
 # DSA Prep — MAANG Coaching System
 
-> **AI-coached DSA prep in Java 21. Combines active problem-solving with Spaced Repetition (SRS) to lock in patterns**
+> **AI-coached DSA prep in Python 3. Combines active problem-solving with Spaced Repetition (SRS) to lock in patterns**
 
 If this saves you time, a ⭐ on the repo helps others find it.
 
@@ -21,7 +21,7 @@ No build step. No server. Just `claude` in the repo root.
 - Anthropic account — run `claude login` once after install
 
 **Optional**
-- Java 21 — only needed if you want to compile/run solutions locally. Claude writes and dry-runs code without it.
+- Python 3.10+ — only needed if you want to run solutions locally. Claude writes and dry-runs code without it.
 
 ---
 
@@ -85,7 +85,7 @@ New problem first. Reviews after. Never mix.
 ║ `hint hint`      ║ Slightly more concrete — still no pattern name        ║
 ║ `hint hint hint` ║ Pattern name + relevant cheatsheet section            ║
 ║ `stuck`          ║ Full Pattern Recognition Framework (SIZE/SHAPE/SMELL) ║
-║ `code`           ║ Full Java 21 solution + dry run + complexity          ║
+║ `code`           ║ Full Python solution + dry run + complexity           ║
 ╚══════════════════╩═══════════════════════════════════════════════════════╝
 
 ---

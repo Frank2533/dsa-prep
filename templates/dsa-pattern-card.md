@@ -82,6 +82,8 @@ One sentence on why we can't do better (or what theoretical improvement exists a
 [Structured step-by-step from the session]
 
 ## Boiler Plate Template
-Put the standard template bolier plate which can be used for other similar problems as well
+Put the standard Python boilerplate template which can be used for other similar problems as well
 
+```python
+# reusable skeleton here
 ```

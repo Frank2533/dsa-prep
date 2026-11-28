@@ -24,5 +24,8 @@
   "editor.suggest.showModules": true,
   "editor.suggest.showProperties": true,
   "editor.suggest.showKeywords": true,
-  "editor.suggest.showSnippets": false
+  "editor.suggest.showSnippets": false,
+
+  // --- Python: no auto-import suggestions ---
+  "python.analysis.autoImportCompletions": false
 }

@@ -3,7 +3,7 @@
 
 ## G1 · Foundation  (group1-foundation.md)
 array, prefix sum, sort, fill               → § ARRAY
-hashmap, frequency, computeifabsent         → § HASHMAP
+hashmap, dict, frequency, counter, defaultdict → § HASHMAP
 complement lookup, two sum, target pair     → § HASHMAP              · two-sum-solved.md
 prefix sum + hashmap, subarray sum          → § HASHMAP              · subarray-sum-equals-k-solved.md
 hashset, intersection, two arrays           → § HASHSET              · intersection-of-two-arrays-solved.md
@@ -12,8 +12,8 @@ hashset, sequence start, consecutive        → § HASHSET              · longe
 two pointer, opposite ends, slow fast       → § TWO POINTER
 sliding window, variable, fixed, anagram    → § SLIDING WINDOW
 intervals, merge, overlap, meeting rooms    → § INTERVALS
-treemap, ceiling, floor, firstkey           → § TREEMAP
-string, stringbuilder, char, utilities      → § UTILITIES
+treemap, bisect, sortedlist, ceiling, floor → § TREEMAP
+string, join, ord/chr, floor div, utilities → § UTILITIES
 
 ## G2 · Linear  (group2-linear.md)
 stack, deque, push pop peek                 → § STACK
@@ -21,14 +21,14 @@ monotonic stack, next greater, next smaller → § MONOTONIC STACK
 bfs, queue, level order, unweighted path    → § QUEUE / BFS
 multi source bfs, rotting, walls gates      → § MULTI-SOURCE BFS
 bfs carry forward, inverse weight           → § QUEUE / BFS          · nested-list-weight-sum-ii-solved.md
-heap, priority queue, k largest, k smallest → § HEAP
+heap, heapq, k largest, k smallest, max-heap negate → § HEAP
 two heap, find median                       → § HEAP                 · find-median-data-stream-solved.md
 
 ## G3 · Trees  (group3-trees.md)
 tree dfs, preorder, inorder, postorder      → § TREE DFS
 diameter, max path sum, global variable     → § POST-ORDER GLOBAL    · diameter-binary-tree-solved.md
 balanced, sentinel, -1 pattern              → § DFS WITH SENTINEL
-bst, validate bst, long bounds              → § BST PATTERNS
+bst, validate bst, infinity bounds          → § BST PATTERNS
 kth smallest, iterative inorder             → § BST PATTERNS         · kth-smallest-bst-solved.md
 level order tree, bfs tree                  → § TREE BFS
 vertical order, column tracking             → § TREE BFS             · vertical-order-traversal-solved.md

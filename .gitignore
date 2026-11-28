@@ -2,5 +2,10 @@
 .DS_Store
 **/.DS_Store
 
+# Python
+__pycache__/
+*.pyc
+.venv/
+
 # DSA Plan (local planning file)
 notes/DSA-PLAN.md

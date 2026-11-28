@@ -35,81 +35,86 @@ BFS + Heap (Group 2 Heap)
 
 ## ── BUILD ADJACENCY LIST ────────────────────────────────────────────────────
 
-```java
-// Undirected graph
-Map<Integer, List<Integer>> graph = new HashMap<>();
-for (int[] edge : edges) {
-    graph.computeIfAbsent(edge[0], k -> new ArrayList<>()).add(edge[1]);
-    graph.computeIfAbsent(edge[1], k -> new ArrayList<>()).add(edge[0]);
-}
+```python
+from collections import defaultdict
 
-// Directed graph (one direction only)
-graph.computeIfAbsent(edge[0], k -> new ArrayList<>()).add(edge[1]);
+# Undirected graph
+graph: dict[int, list[int]] = defaultdict(list)
+for u, v in edges:
+    graph[u].append(v)
+    graph[v].append(u)
 
-// Weighted graph (Dijkstra)
-Map<Integer, List<int[]>> graph = new HashMap<>();  // int[] = {neighbor, weight}
-graph.computeIfAbsent(u, k -> new ArrayList<>()).add(new int[]{v, weight});
+# Directed graph (one direction only)
+graph[u].append(v)
+
+# Weighted graph (Dijkstra) — store (neighbor, weight) tuples
+wgraph: dict[int, list[tuple[int, int]]] = defaultdict(list)
+for u, v, w in edges:
+    wgraph[u].append((v, w))
+
+# Nodes are 0..n-1? A list of lists is faster and includes isolated nodes:
+graph = [[] for _ in range(n)]
 ```
 
 ⚠️ Watch out: undirected graphs need BOTH directions added. Directed graphs get only one. Forgetting the reverse direction is the most common graph setup bug.
+⚠️ With a `defaultdict`, iterate `range(n)` for "all nodes" — isolated nodes never appear as keys.
 
 ---
 
 ## ── DFS ON GRAPH ────────────────────────────────────────────────────────────
 # Real world: exploring a cave system — go as deep as possible before backtracking.
 
-```java
-void dfs(int node, boolean[] visited, Map<Integer, List<Integer>> graph) {
-    visited[node] = true;
-    for (int neighbor : graph.getOrDefault(node, new ArrayList<>())) {
-        if (!visited[neighbor]) {
-            dfs(neighbor, visited, graph);
-        }
-    }
-}
+```python
+def dfs(node: int) -> None:
+    visited[node] = True
+    for neighbor in graph[node]:
+        if not visited[neighbor]:
+            dfs(neighbor)
 
-// Count connected components
-int components = 0;
-for (int i = 0; i < n; i++) {
-    if (!visited[i]) { dfs(i, visited, graph); components++; }
-}
+# Count connected components
+visited = [False] * n
+components = 0
+for i in range(n):
+    if not visited[i]:
+        dfs(i)
+        components += 1
 ```
 
 ⚠️ Watch out: mark visited BEFORE recursing — not after. Otherwise you'll revisit nodes and potentially hit infinite recursion.
+⚠️ Deep graphs (10⁴+ nodes in a chain) blow Python's recursion limit — switch to an explicit stack or BFS.
 
 ---
 
 ## ── CYCLE DETECTION ─────────────────────────────────────────────────────────
 # Undirected graph — node visited AND not the parent = cycle
-# Directed graph — node in current DFS path (recStack) = cycle
+# Directed graph — node in current DFS path (on_path) = cycle
 
-```java
-// Undirected — DFS with parent tracking
-boolean hasCycle(int node, int parent, boolean[] visited, Map<Integer, List<Integer>> graph) {
-    visited[node] = true;
-    for (int neighbor : graph.getOrDefault(node, new ArrayList<>())) {
-        if (!visited[neighbor]) {
-            if (hasCycle(neighbor, node, visited, graph)) return true;
-        } else if (neighbor != parent) return true;   // visited AND not parent = cycle
-    }
-    return false;
-}
+```python
+# Undirected — DFS with parent tracking
+def has_cycle(node: int, parent: int) -> bool:
+    visited[node] = True
+    for neighbor in graph[node]:
+        if not visited[neighbor]:
+            if has_cycle(neighbor, node):
+                return True
+        elif neighbor != parent:
+            return True                                  # visited AND not parent = cycle
+    return False
 
-// Directed — DFS with recursion stack
-boolean[] visited, recStack;
-boolean hasCycle(int node) {
-    visited[node] = true;
-    recStack[node] = true;
-    for (int neighbor : graph.getOrDefault(node, new ArrayList<>())) {
-        if (!visited[neighbor] && hasCycle(neighbor)) return true;
-        if (recStack[neighbor]) return true;           // back edge = cycle
-    }
-    recStack[node] = false;                            // remove from current path
-    return false;
-}
+# Directed — DFS with recursion stack (on_path)
+def has_cycle_directed(node: int) -> bool:
+    visited[node] = True
+    on_path[node] = True
+    for neighbor in graph[node]:
+        if on_path[neighbor]:
+            return True                                  # back edge = cycle
+        if not visited[neighbor] and has_cycle_directed(neighbor):
+            return True
+    on_path[node] = False                                # remove from current path
+    return False
 ```
 
-⚠️ Watch out: undirected uses `parent` to avoid false cycles. Directed uses `recStack` — must set it to false on backtrack.
+⚠️ Watch out: undirected uses `parent` to avoid false cycles. Directed uses `on_path` — must set it to False on backtrack.
 
 ---
 
@@ -117,36 +122,31 @@ boolean hasCycle(int node) {
 # Real world: course prerequisites — you must take X before Y before Z.
 # Only valid for Directed Acyclic Graphs (DAGs).
 
-```java
-// Kahn's Algorithm (BFS — preferred, detects cycle naturally)
-int[] inDegree = new int[numCourses];
-Map<Integer, List<Integer>> adj = new HashMap<>();
+```python
+from collections import deque
 
-for (int[] pre : prerequisites) {
-    int course = pre[0], prereq = pre[1];
-    adj.computeIfAbsent(prereq, k -> new ArrayList<>()).add(course);  // prereq → course
-    inDegree[course]++;
-}
+# Kahn's Algorithm (BFS — preferred, detects cycle naturally)
+in_degree = [0] * num_courses
+adj = defaultdict(list)
+for course, prereq in prerequisites:
+    adj[prereq].append(course)                           # prereq → course
+    in_degree[course] += 1
 
-Queue<Integer> queue = new LinkedList<>();
-for (int i = 0; i < numCourses; i++) {
-    if (inDegree[i] == 0) queue.add(i);
-}
+queue = deque(i for i in range(num_courses) if in_degree[i] == 0)
+processed = 0
+while queue:
+    curr = queue.popleft()
+    processed += 1
+    for nxt in adj[curr]:
+        in_degree[nxt] -= 1
+        if in_degree[nxt] == 0:
+            queue.append(nxt)
 
-int processed = 0;
-while (!queue.isEmpty()) {
-    int curr = queue.poll();
-    processed++;
-    for (int next : adj.getOrDefault(curr, Collections.emptyList())) {
-        if (--inDegree[next] == 0) queue.add(next);
-    }
-}
-
-// Cycle check: processed != numCourses → cycle exists (nodes in cycle never reach inDegree 0)
-return processed == numCourses;
+# Cycle check: processed != num_courses → cycle exists (nodes in cycle never reach in_degree 0)
+return processed == num_courses
 ```
 
-⚠️ Watch out: if `processed < numCourses` after BFS, a cycle exists — nodes in the cycle never reach inDegree 0 so they're never enqueued.
+⚠️ Watch out: if `processed < num_courses` after BFS, a cycle exists — nodes in the cycle never reach in_degree 0 so they're never enqueued.
 
 ---
 
@@ -154,28 +154,26 @@ return processed == numCourses;
 # Real world: split people into two teams so no two teammates dislike each other.
 # 2-coloring: if you can color all nodes with 2 colors (no adjacent same color) → bipartite.
 
-```java
-int[] color = new int[n];
-Arrays.fill(color, -1);
+```python
+color = [-1] * n
 
-boolean isBipartite(int start) {
-    Queue<Integer> queue = new LinkedList<>();
-    queue.offer(start);
-    color[start] = 0;
-    while (!queue.isEmpty()) {
-        int node = queue.poll();
-        for (int neighbor : graph.get(node)) {
-            if (color[neighbor] == -1) {
-                color[neighbor] = 1 - color[node];    // flip color
-                queue.offer(neighbor);
-            } else if (color[neighbor] == color[node]) return false;  // same color = not bipartite
-        }
-    }
-    return true;
-}
+def is_bipartite(start: int) -> bool:
+    queue = deque([start])
+    color[start] = 0
+    while queue:
+        node = queue.popleft()
+        for neighbor in graph[node]:
+            if color[neighbor] == -1:
+                color[neighbor] = 1 - color[node]        # flip color
+                queue.append(neighbor)
+            elif color[neighbor] == color[node]:
+                return False                             # same color = not bipartite
+    return True
+
+return all(color[i] != -1 or is_bipartite(i) for i in range(n))
 ```
 
-⚠️ Watch out: run bipartite check from EVERY unvisited node — graph may be disconnected.
+⚠️ Watch out: run bipartite check from EVERY uncolored node — graph may be disconnected.
 
 ---
 
@@ -183,32 +181,26 @@ boolean isBipartite(int start) {
 # Real world: Google Maps finding the fastest route — always extend the cheapest known path first.
 # Prerequisite: BFS (Group 2) + Heap (Group 2) — Dijkstra IS a BFS with a priority queue.
 
-```java
-int[] dist = new int[n];
-Arrays.fill(dist, Integer.MAX_VALUE);
-dist[src] = 0;
+```python
+import heapq, math
 
-PriorityQueue<int[]> pq = new PriorityQueue<>((a, b) -> a[0] - b[0]); // {cost, node}
-pq.offer(new int[]{0, src});
+dist = [math.inf] * n
+dist[src] = 0
+pq = [(0, src)]                                          # (cost, node) — cost FIRST so heap orders by it
 
-while (!pq.isEmpty()) {
-    int[] curr = pq.poll();
-    int cost = curr[0], node = curr[1];
-
-    if (cost > dist[node]) continue;                   // stale entry — skip
-
-    for (int[] neighbor : graph.getOrDefault(node, new ArrayList<>())) {
-        int nextNode = neighbor[0], weight = neighbor[1];
-        int newCost = dist[node] + weight;
-        if (newCost < dist[nextNode]) {
-            dist[nextNode] = newCost;
-            pq.offer(new int[]{newCost, nextNode});
-        }
-    }
-}
+while pq:
+    cost, node = heapq.heappop(pq)
+    if cost > dist[node]:
+        continue                                         # stale entry — skip
+    for next_node, weight in wgraph[node]:
+        new_cost = cost + weight
+        if new_cost < dist[next_node]:
+            dist[next_node] = new_cost
+            heapq.heappush(pq, (new_cost, next_node))
 ```
 
-⚠️ Watch out: `if (cost > dist[node]) continue` — the heap may have stale entries from before we found a shorter path. This single line prevents reprocessing them. Without it, Dijkstra is wrong.
+⚠️ Watch out: `if cost > dist[node]: continue` — the heap may have stale entries from before we found a shorter path. This single line prevents reprocessing them. Without it, Dijkstra is wrong.
+⚠️ Tuple order matters: `(cost, node)` — putting node first sorts by node id, not distance.
 
 ---
 
@@ -216,31 +208,30 @@ while (!pq.isEmpty()) {
 # Real world: friend groups — find which group someone belongs to, merge groups together.
 # Use when: dynamic connectivity, cycle detection, MST (Kruskal).
 
-```java
-int[] parent, rank;
+```python
+class UnionFind:
+    def __init__(self, n: int):
+        self.parent = list(range(n))
+        self.rank = [0] * n
 
-void init(int n) {
-    parent = new int[n];
-    rank = new int[n];
-    for (int i = 0; i < n; i++) parent[i] = i;
-}
+    def find(self, x: int) -> int:
+        if self.parent[x] != x:
+            self.parent[x] = self.find(self.parent[x])   # path compression
+        return self.parent[x]
 
-int find(int x) {
-    if (parent[x] != x) parent[x] = find(parent[x]);  // path compression
-    return parent[x];
-}
-
-boolean union(int x, int y) {
-    int px = find(x), py = find(y);
-    if (px == py) return false;                         // already connected = cycle
-    if (rank[px] < rank[py]) { int tmp = px; px = py; py = tmp; }
-    parent[py] = px;                                    // union by rank
-    if (rank[px] == rank[py]) rank[px]++;
-    return true;
-}
+    def union(self, x: int, y: int) -> bool:
+        px, py = self.find(x), self.find(y)
+        if px == py:
+            return False                                 # already connected = cycle
+        if self.rank[px] < self.rank[py]:
+            px, py = py, px
+        self.parent[py] = px                             # union by rank
+        if self.rank[px] == self.rank[py]:
+            self.rank[px] += 1
+        return True
 ```
 
-⚠️ Watch out: `union()` returning `false` = they were already connected = adding this edge creates a cycle. This is the key signal for Redundant Connection problems.
+⚠️ Watch out: `union()` returning `False` = they were already connected = adding this edge creates a cycle. This is the key signal for Redundant Connection problems.
 
 ---
 
@@ -248,18 +239,17 @@ boolean union(int x, int y) {
 # Real world: connecting cities with minimum total road cost — always pick cheapest safe road.
 # Prerequisite: Union-Find (above)
 
-```java
-// Sort all edges by weight, greedily pick if it doesn't form a cycle
-Arrays.sort(edges, (a, b) -> a[2] - b[2]);   // edges = {u, v, weight}
-init(n);
-int totalCost = 0, edgesUsed = 0;
-
-for (int[] edge : edges) {
-    if (union(edge[0], edge[1])) {            // false = would form cycle, skip
-        totalCost += edge[2];
-        if (++edgesUsed == n - 1) break;      // MST complete (n-1 edges)
-    }
-}
+```python
+# Sort all edges by weight, greedily pick if it doesn't form a cycle
+edges.sort(key=lambda e: e[2])                           # edges = [u, v, weight]
+uf = UnionFind(n)
+total_cost = edges_used = 0
+for u, v, w in edges:
+    if uf.union(u, v):                                   # False = would form cycle, skip
+        total_cost += w
+        edges_used += 1
+        if edges_used == n - 1:
+            break                                        # MST complete (n-1 edges)
 ```
 
 ---
@@ -269,59 +259,52 @@ for (int[] edge : edges) {
 # Prerequisite: Dijkstra pattern — same heap structure.
 # Best for dense graphs (many edges) like Min Cost to Connect All Points.
 
-```java
-boolean[] inMST = new boolean[n];
-PriorityQueue<int[]> pq = new PriorityQueue<>((a, b) -> a[0] - b[0]); // {cost, node}
-pq.offer(new int[]{0, 0});   // start from node 0
-int totalCost = 0, nodesAdded = 0;
+```python
+in_mst = [False] * n
+pq = [(0, 0)]                                            # (cost, node) — start from node 0
+total_cost = nodes_added = 0
 
-while (!pq.isEmpty() && nodesAdded < n) {
-    int[] curr = pq.poll();
-    int cost = curr[0], node = curr[1];
-    if (inMST[node]) continue;              // already in MST — skip
-    inMST[node] = true;
-    totalCost += cost;
-    nodesAdded++;
-    for (int[] neighbor : graph.getOrDefault(node, new ArrayList<>())) {
-        if (!inMST[neighbor[0]]) pq.offer(new int[]{neighbor[1], neighbor[0]});
-    }
-}
+while pq and nodes_added < n:
+    cost, node = heapq.heappop(pq)
+    if in_mst[node]:
+        continue                                         # already in MST — skip
+    in_mst[node] = True
+    total_cost += cost
+    nodes_added += 1
+    for neighbor, weight in wgraph[node]:
+        if not in_mst[neighbor]:
+            heapq.heappush(pq, (weight, neighbor))
 ```
 
-⚠️ Watch out: `if (inMST[node]) continue` — same stale entry guard as Dijkstra. Without it you'll add nodes to MST multiple times.
+⚠️ Watch out: `if in_mst[node]: continue` — same stale entry guard as Dijkstra. Without it you'll add nodes to MST multiple times.
 
 ### Variant — Implicit Graph (no adjacency list, compute distances on the fly)
 # Use when: every point connects to every other point (e.g. Min Cost to Connect All Points)
 # node index → look up coordinates via points[node][0], points[node][1]
 
-```java
-PriorityQueue<PointCost> minHeap = new PriorityQueue<>(Comparator.comparingInt(a -> a.cost));
-minHeap.offer(new PointCost(0, 0));
-Set<Integer> visited = new HashSet<>();
-int total = 0, connected = 0;
+```python
+min_heap = [(0, 0)]                                      # (cost, node)
+visited: set[int] = set()
+total = connected = 0
 
-while (!minHeap.isEmpty()) {
-    var curr = minHeap.poll();
-    if (visited.contains(curr.node)) continue;
-    visited.add(curr.node);
-    total += curr.cost;
-    connected++;
-    for (int j = 0; j < n; j++) {
-        if (!visited.contains(j)) {
-            int dist = Math.abs(points[curr.node][0] - points[j][0])
-                     + Math.abs(points[curr.node][1] - points[j][1]);
-            minHeap.offer(new PointCost(j, dist));
-        }
-    }
-}
-return connected == n ? total : -1;
-
-record PointCost(int node, int cost) {}
+while min_heap:
+    cost, node = heapq.heappop(min_heap)
+    if node in visited:
+        continue
+    visited.add(node)
+    total += cost
+    connected += 1
+    x1, y1 = points[node]
+    for j in range(n):
+        if j not in visited:
+            x2, y2 = points[j]
+            heapq.heappush(min_heap, (abs(x1 - x2) + abs(y1 - y2), j))
+return total if connected == n else -1
 ```
 
-⚠️ `curr.node` is an index — never use it as a coordinate. Always do `points[node][0]` / `points[node][1]`.
+⚠️ `node` is an index — never use it as a coordinate. Always unpack `points[node]`.
 ⚠️ Visited check inside inner loop is on `j` (the neighbor), not `node` (already visited).
-⚠️ Manhattan distance needs two separate `Math.abs()` calls — one wrapping `dx + dy` is wrong.
+⚠️ Manhattan distance needs two separate `abs()` calls — one wrapping `dx + dy` is wrong.
 ⚠️ Space is O(n²) — heap accumulates up to n² entries across all pushes.
 
 ### Variant — Virtual Node (well + pipe problems)
@@ -329,14 +312,13 @@ record PointCost(int node, int cost) {}
 # Trick: add virtual node 0 → every real node with cost = self-source cost. Run Prim's from 0.
 # Card: optimize-water-distribution-solved.md
 
-```java
-// add virtual node 0 connected to each house via well cost
-for (int i = 1; i <= n; i++) {
-    graph.computeIfAbsent(0, k -> new ArrayList<>()).add(new int[]{i, wells[i - 1]});
-    graph.computeIfAbsent(i, k -> new ArrayList<>()).add(new int[]{0, wells[i - 1]});
-}
-// add pipes normally, then run Prim's from node 0 with cost 0
-minHeap.offer(new int[]{0, 0});
+```python
+# add virtual node 0 connected to each house via well cost
+for i in range(1, n + 1):
+    wgraph[0].append((i, wells[i - 1]))
+    wgraph[i].append((0, wells[i - 1]))
+# add pipes normally, then run Prim's from node 0 with cost 0
+min_heap = [(0, 0)]
 ```
 
 ⚠️ wells[] is 0-indexed, houses are 1-indexed — always use wells[i-1].
@@ -359,11 +341,11 @@ minHeap.offer(new int[]{0, 0});
 ## Your Recurring Mistakes — Group 4
 - **Graph setup**: forgetting both directions for undirected graphs
 - **DFS**: marking visited AFTER recursing instead of before
-- **Cycle directed**: not resetting `recStack[node] = false` on backtrack
-- **Topological sort**: not checking `order.size() == n` for cycle detection
-- **Dijkstra**: missing `if (cost > dist[node]) continue` stale entry guard
+- **Cycle directed**: not resetting `on_path[node] = False` on backtrack
+- **Topological sort**: not checking `processed == n` for cycle detection
+- **Dijkstra**: missing `if cost > dist[node]: continue` stale entry guard
 - **Union-Find**: not using path compression — find becomes O(n) instead of O(α(n))
-- **Prim's / Dijkstra**: forgetting `if (inMST[node]) continue` / stale check
+- **Prim's / Dijkstra**: forgetting `if in_mst[node]: continue` / stale check
 
 ---
 

@@ -17,7 +17,7 @@ DFS recursive (Group 1 concept)
     │
     └──► Tree BFS (level order) ← uses Queue from Group 2
             │
-            └──► Vertical order traversal (BFS + TreeMap)
+            └──► Vertical order traversal (BFS + column dict, sorted keys)
 ```
 
 ---
@@ -25,41 +25,45 @@ DFS recursive (Group 1 concept)
 ## ── TREE DFS — RECURSIVE ────────────────────────────────────────────────────
 # Real world: exploring a family tree — go as deep as possible before backtracking.
 
-```java
-// Pre-order: root → left → right (good for copying/serializing)
-void preorder(TreeNode node) {
-    if (node == null) return;
-    process(node);
-    preorder(node.left);
-    preorder(node.right);
-}
+```python
+# LeetCode node shape
+class TreeNode:
+    def __init__(self, val: int = 0, left: "TreeNode | None" = None, right: "TreeNode | None" = None):
+        self.val, self.left, self.right = val, left, right
 
-// In-order: left → root → right (gives sorted order for BST)
-void inorder(TreeNode node) {
-    if (node == null) return;
-    inorder(node.left);
-    process(node);
-    inorder(node.right);
-}
+# Pre-order: root → left → right (good for copying/serializing)
+def preorder(node: TreeNode | None) -> None:
+    if not node:
+        return
+    process(node)
+    preorder(node.left)
+    preorder(node.right)
 
-// Post-order: left → right → root (good for bottom-up info — height, size)
-void postorder(TreeNode node) {
-    if (node == null) return;
-    postorder(node.left);
-    postorder(node.right);
-    process(node);
-}
+# In-order: left → root → right (gives sorted order for BST)
+def inorder(node: TreeNode | None) -> None:
+    if not node:
+        return
+    inorder(node.left)
+    process(node)
+    inorder(node.right)
 
-// DFS returning a value (height pattern)
-int height(TreeNode node) {
-    if (node == null) return 0;
-    int left = height(node.left);
-    int right = height(node.right);
-    return 1 + Math.max(left, right);
-}
+# Post-order: left → right → root (good for bottom-up info — height, size)
+def postorder(node: TreeNode | None) -> None:
+    if not node:
+        return
+    postorder(node.left)
+    postorder(node.right)
+    process(node)
+
+# DFS returning a value (height pattern)
+def height(node: TreeNode | None) -> int:
+    if not node:
+        return 0
+    return 1 + max(height(node.left), height(node.right))
 ```
 
-⚠️ Watch out: always handle `node == null` as the FIRST line. Don't check `node.left == null` before recursing — let the recursive call handle null.
+⚠️ Watch out: always handle `if not node` as the FIRST line. Don't check `node.left is None` before recursing — let the recursive call handle None.
+⚠️ Recursion limit is ~1000 by default — for a degenerate (linked-list-shaped) tree of 10⁴+ nodes, use `sys.setrecursionlimit(10**5)` or go iterative.
 
 ---
 
@@ -67,49 +71,62 @@ int height(TreeNode node) {
 # Use when: the answer combines info from both subtrees (diameter, max path sum, LCA).
 # The trick: return something useful to the parent, track global answer separately.
 
-```java
-// Diameter of Binary Tree
-int maxDiameter = 0;   // global — updated at each node
+```python
+# Diameter of Binary Tree
+def diameterOfBinaryTree(self, root: TreeNode | None) -> int:
+    max_diameter = 0                                     # "global" — updated at each node
 
-int depth(TreeNode node) {
-    if (node == null) return 0;
-    int left = depth(node.left);
-    int right = depth(node.right);
-    maxDiameter = Math.max(maxDiameter, left + right);   // path through this node
-    return 1 + Math.max(left, right);                    // return height to parent
-}
+    def depth(node: TreeNode | None) -> int:
+        nonlocal max_diameter                            # REQUIRED to reassign outer var
+        if not node:
+            return 0
+        left, right = depth(node.left), depth(node.right)
+        max_diameter = max(max_diameter, left + right)   # path through this node
+        return 1 + max(left, right)                      # return height to parent
 
-// Binary Tree Maximum Path Sum
-int maxSum = Integer.MIN_VALUE;
+    depth(root)
+    return max_diameter
 
-int maxGain(TreeNode node) {
-    if (node == null) return 0;
-    int left = Math.max(0, maxGain(node.left));          // ignore negative branches
-    int right = Math.max(0, maxGain(node.right));
-    maxSum = Math.max(maxSum, node.val + left + right);  // path through this node
-    return node.val + Math.max(left, right);             // return best single path
-}
+# Binary Tree Maximum Path Sum
+def maxPathSum(self, root: TreeNode | None) -> int:
+    max_sum = -math.inf
+
+    def max_gain(node: TreeNode | None) -> int:
+        nonlocal max_sum
+        if not node:
+            return 0
+        left = max(0, max_gain(node.left))               # ignore negative branches
+        right = max(0, max_gain(node.right))
+        max_sum = max(max_sum, node.val + left + right)  # path through this node
+        return node.val + max(left, right)               # return best single path
+
+    max_gain(root)
+    return max_sum
 ```
 
 ⚠️ Watch out: the global variable tracks the answer; the return value serves the parent. These are two different things — mixing them up is the most common mistake on path sum problems.
+⚠️ Forgetting `nonlocal` → `UnboundLocalError`. Alternatives: `self.ans` or a 1-element list `best = [0]`.
 
 ---
 
 ## ── DFS WITH SENTINEL (-1 pattern) ─────────────────────────────────────────
 # Use when: invalid subtree needs to short-circuit the entire recursion.
 
-```java
-// Balanced Binary Tree
-int checkHeight(TreeNode node) {
-    if (node == null) return 0;
-    int left = checkHeight(node.left);
-    if (left == -1) return -1;                           // short-circuit
-    int right = checkHeight(node.right);
-    if (right == -1) return -1;                          // short-circuit
-    if (Math.abs(left - right) > 1) return -1;          // this node unbalanced
-    return 1 + Math.max(left, right);
-}
-// call: checkHeight(root) != -1
+```python
+# Balanced Binary Tree
+def check_height(node: TreeNode | None) -> int:
+    if not node:
+        return 0
+    left = check_height(node.left)
+    if left == -1:
+        return -1                                        # short-circuit
+    right = check_height(node.right)
+    if right == -1:
+        return -1                                        # short-circuit
+    if abs(left - right) > 1:
+        return -1                                        # this node unbalanced
+    return 1 + max(left, right)
+# call: check_height(root) != -1
 ```
 
 ⚠️ Watch out: check for -1 sentinel IMMEDIATELY after each recursive call. Don't let it propagate through more computation.
@@ -119,61 +136,63 @@ int checkHeight(TreeNode node) {
 ## ── BST PATTERNS ────────────────────────────────────────────────────────────
 # Real world: a phonebook sorted by name — left is smaller, right is larger at every step.
 
-```java
-// Validate BST — pass bounds down, not just compare with parent
-boolean isValid(TreeNode node, long min, long max) {
-    if (node == null) return true;
-    if (node.val <= min || node.val >= max) return false;
-    return isValid(node.left, min, node.val) &&
-           isValid(node.right, node.val, max);
-}
-// call: isValid(root, Long.MIN_VALUE, Long.MAX_VALUE)
-// use Long — node.val can be Integer.MIN_VALUE or MAX_VALUE
+```python
+# Validate BST — pass bounds down, not just compare with parent
+def is_valid(node: TreeNode | None, lo: float, hi: float) -> bool:
+    if not node:
+        return True
+    if not (lo < node.val < hi):
+        return False
+    return is_valid(node.left, lo, node.val) and is_valid(node.right, node.val, hi)
+# call: is_valid(root, -math.inf, math.inf)
 
-// Iterative in-order (Kth smallest)
-Deque<TreeNode> stack = new ArrayDeque<>();
-int count = 0;
-TreeNode curr = root;
-while (curr != null || !stack.isEmpty()) {
-    while (curr != null) { stack.push(curr); curr = curr.left; }
-    curr = stack.pop();
-    if (++count == k) return curr.val;
-    curr = curr.right;
-}
+# Iterative in-order (Kth smallest)
+stack: list[TreeNode] = []
+count, curr = 0, root
+while curr or stack:
+    while curr:
+        stack.append(curr)
+        curr = curr.left
+    curr = stack.pop()
+    count += 1
+    if count == k:
+        return curr.val
+    curr = curr.right
 
-// BST search
-TreeNode search(TreeNode root, int val) {
-    if (root == null || root.val == val) return root;
-    return val < root.val ? search(root.left, val) : search(root.right, val);
-}
+# BST search
+def search(root: TreeNode | None, val: int) -> TreeNode | None:
+    if not root or root.val == val:
+        return root
+    return search(root.left, val) if val < root.val else search(root.right, val)
 ```
 
-⚠️ Watch out: validate BST using Long.MIN_VALUE / Long.MAX_VALUE as initial bounds — not Integer bounds. Integer.MIN_VALUE as a node value would fail the check incorrectly.
+⚠️ Watch out: start bounds at `-math.inf` / `math.inf`, NOT at a min/max node value — a node holding the extreme value would wrongly fail. (Python ints don't overflow, so no Long-style trick needed.)
 
 ---
 
 ## ── TREE BFS — LEVEL ORDER ──────────────────────────────────────────────────
 # Real world: reading a pyramid row by row from top to bottom.
 
-```java
-Queue<TreeNode> queue = new LinkedList<>();
-queue.offer(root);
-List<List<Integer>> result = new ArrayList<>();
+```python
+from collections import deque
 
-while (!queue.isEmpty()) {
-    int size = queue.size();                              // snapshot before inner loop
-    List<Integer> level = new ArrayList<>();
-    for (int i = 0; i < size; i++) {
-        TreeNode node = queue.poll();
-        level.add(node.val);
-        if (node.left != null) queue.offer(node.left);
-        if (node.right != null) queue.offer(node.right);
-    }
-    result.add(level);
-}
+if not root:
+    return []
+queue = deque([root])
+result: list[list[int]] = []
+while queue:
+    level = []
+    for _ in range(len(queue)):                          # snapshot before inner loop
+        node = queue.popleft()
+        level.append(node.val)
+        if node.left:
+            queue.append(node.left)
+        if node.right:
+            queue.append(node.right)
+    result.append(level)
 
-// Right side view — take last element of each level
-// OR reverse pre-order DFS: root → right → left, first node at each depth
+# Right side view — take level[-1] of each level
+# OR reverse pre-order DFS: root → right → left, first node at each depth
 ```
 
 ---
@@ -181,52 +200,54 @@ while (!queue.isEmpty()) {
 ## ── CONSTRUCT TREE FROM TRAVERSALS ─────────────────────────────────────────
 # Key insight: pre-order first element = root. In-order root position splits left/right.
 
-```java
-Map<Integer, Integer> inorderIndex = new HashMap<>();
-// build: inorderIndex[val] = index in inorder array
+```python
+def buildTree(self, preorder: list[int], inorder: list[int]) -> TreeNode | None:
+    inorder_index = {val: i for i, val in enumerate(inorder)}
 
-int[] preorder, inorder;
+    def build(pre_start: int, pre_end: int, in_start: int, in_end: int) -> TreeNode | None:
+        if pre_start > pre_end:
+            return None
+        root_val = preorder[pre_start]
+        root = TreeNode(root_val)
+        mid = inorder_index[root_val]
+        left_size = mid - in_start
+        root.left = build(pre_start + 1, pre_start + left_size, in_start, mid - 1)
+        root.right = build(pre_start + left_size + 1, pre_end, mid + 1, in_end)
+        return root
 
-TreeNode build(int preStart, int preEnd, int inStart, int inEnd) {
-    if (preStart > preEnd) return null;
-    int rootVal = preorder[preStart];
-    TreeNode root = new TreeNode(rootVal);
-    int mid = inorderIndex.get(rootVal);
-    int leftSize = mid - inStart;
-    root.left = build(preStart + 1, preStart + leftSize, inStart, mid - 1);
-    root.right = build(preStart + leftSize + 1, preEnd, mid + 1, inEnd);
-    return root;
-}
-// call: build(0, n-1, 0, n-1)
+    n = len(preorder)
+    return build(0, n - 1, 0, n - 1)
 ```
 
-⚠️ Watch out: `leftSize = mid - inStart` (distance from left boundary to root in inorder). Use this to correctly split the preorder range.
+⚠️ Watch out: `left_size = mid - in_start` (distance from left boundary to root in inorder). Use this to correctly split the preorder range.
+⚠️ Don't slice (`preorder[1:mid+1]`) in the recursion — each slice copies, turning O(n) into O(n²). Pass indices.
 
 ---
 
 ## ── LCA — LOWEST COMMON ANCESTOR ───────────────────────────────────────────
 # Real world: finding the closest common ancestor of two people in a family tree.
 
-```java
-TreeNode lca(TreeNode root, TreeNode p, TreeNode q) {
-    if (root == null || root == p || root == q) return root;
-    TreeNode left = lca(root.left, p, q);
-    TreeNode right = lca(root.right, p, q);
-    if (left != null && right != null) return root;   // split here → root is LCA
-    return left != null ? left : right;               // both on one side
-}
+```python
+def lca(root: TreeNode | None, p: TreeNode, q: TreeNode) -> TreeNode | None:
+    if not root or root is p or root is q:
+        return root
+    left = lca(root.left, p, q)
+    right = lca(root.right, p, q)
+    if left and right:
+        return root                                      # split here → root is LCA
+    return left or right                                 # both on one side
 ```
 
-⚠️ Watch out: if both left and right are non-null, the current root IS the LCA. Don't recurse further.
+⚠️ Watch out: if both left and right are non-None, the current root IS the LCA. Don't recurse further.
 
 ---
 
 ## Your Recurring Mistakes — Group 3
-- **Global variable**: updating it in the return value instead of separately
-- **BST validation**: using Integer bounds instead of Long — fails on extreme values
+- **Global variable**: updating it in the return value instead of separately (and forgetting `nonlocal`)
+- **BST validation**: seeding bounds with node values instead of ±infinity — fails on extreme values
 - **Sentinel pattern**: not checking -1 immediately after recursive call
-- **Level-order**: forgetting `int size = queue.size()` snapshot — corrupts level boundary
-- **LCA**: not handling the case where left AND right are both non-null
+- **Level-order**: not snapshotting `len(queue)` before the inner loop — corrupts level boundary
+- **LCA**: not handling the case where left AND right are both non-None
 
 ---
 
