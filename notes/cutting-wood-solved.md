@@ -44,10 +44,10 @@ while left <= right:
     mid = (left + right) / 2
     wood = sum of max(0, tree - mid) for each tree
     if wood >= required:
-        answer = mid          // H is feasible, try higher
+        answer = mid          # H is feasible, try higher
         left = mid + 1
     else:
-        right = mid - 1       // too high, not enough wood
+        right = mid - 1       # too high, not enough wood
 return answer
 ```
 
@@ -58,7 +58,7 @@ return answer
 ## Watch Out For
 - Maximize H (opposite direction to Koko which minimizes speed)
 - `answer = mid` when feasible, continue searching higher
-- Use `long` for wood sum to prevent overflow with large trees
+- Python ints never overflow, so the wood sum is safe as-is (in Java/C++ you'd need a 64-bit `long`)
 
 ## Dry Run
 `trees = [20,15,10,17]`, required = 7
@@ -72,26 +72,20 @@ left=16>right=15 → return 15 ✓
 ```
 
 ## Boilerplate Template
-```java
-class Solution {
-    public int cutWood(int[] trees, int required) {
-        int left = 0, right = 0;
-        for (int t : trees) right = Math.max(right, t);
+```python
+class Solution:
+    def cutWood(self, trees: list[int], required: int) -> int:
+        left, right = 0, max(trees)
 
-        int answer = 0;
-        while (left <= right) {
-            int mid = left + (right - left) / 2;
-            long wood = 0;
-            for (int t : trees) wood += Math.max(0, t - mid);
+        answer = 0
+        while left <= right:
+            mid = (left + right) // 2
+            wood = sum(max(0, t - mid) for t in trees)
 
-            if (wood >= required) {
-                answer = mid;  // feasible, try higher H
-                left = mid + 1;
-            } else {
-                right = mid - 1; // not enough wood, lower H
-            }
-        }
-        return answer;
-    }
-}
+            if wood >= required:
+                answer = mid      # feasible, try higher H
+                left = mid + 1
+            else:
+                right = mid - 1   # not enough wood, lower H
+        return answer
 ```

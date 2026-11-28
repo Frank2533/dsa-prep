@@ -66,22 +66,19 @@ Iteration 3: midIdx=0, nums[0]=1 < 2 → left=1    | left=1, right=1
 Loop ends → return 1 ✓ (2 inserts between index 0 and 1)
 
 ## Boilerplate Template
-```java
-// Lower-bound binary search template
-// Use when: sorted array, find index of target OR insertion point
-class Solution {
-    public int searchInsert(int[] nums, int target) {
-        int left = 0, right = nums.length; // right = length for insertion-at-end case
+```python
+# Lower-bound binary search template
+# Use when: sorted array, find index of target OR insertion point
+class Solution:
+    def searchInsert(self, nums: list[int], target: int) -> int:
+        left, right = 0, len(nums)  # right = len for insertion-at-end case
 
-        while (left < right) {
-            int mid = left + (right - left) / 2;
-            if (nums[mid] < target) {
-                left = mid + 1;   // mid too small, exclude it
-            } else {
-                right = mid;      // mid could be answer, keep it
-            }
-        }
-        return left; // left == right == insertion point
-    }
-}
+        while left < right:
+            mid = (left + right) // 2
+            if nums[mid] < target:
+                left = mid + 1  # mid too small, exclude it
+            else:
+                right = mid     # mid could be answer, keep it
+        return left  # left == right == insertion point
+        # stdlib: bisect.bisect_left(nums, target)
 ```

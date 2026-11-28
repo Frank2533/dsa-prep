@@ -43,7 +43,7 @@ findFirst(nums, target):
     left=0, right=n-1, result=-1
     while left <= right:
         mid = (l+r)/2
-        if nums[mid] == target: result=mid; right=mid-1   // go left
+        if nums[mid] == target: result=mid; right=mid-1   # go left
         elif nums[mid] < target: left=mid+1
         else: right=mid-1
     return result
@@ -52,7 +52,7 @@ findLast(nums, target):
     left=0, right=n-1, result=-1
     while left <= right:
         mid = (l+r)/2
-        if nums[mid] == target: result=mid; left=mid+1    // go right
+        if nums[mid] == target: result=mid; left=mid+1    # go right
         elif nums[mid] < target: left=mid+1
         else: right=mid-1
     return result
@@ -76,27 +76,28 @@ Result: [3, 4] ✓
 ```
 
 ## Boilerplate Template
-```java
-class Solution {
-    public int[] searchRange(int[] nums, int target) {
-        int first = findBound(nums, target, true);
-        if (first == -1) return new int[]{-1, -1};
-        int last = findBound(nums, target, false);
-        return new int[]{first, last};
-    }
+```python
+class Solution:
+    def searchRange(self, nums: list[int], target: int) -> list[int]:
+        first = self._find_bound(nums, target, True)
+        if first == -1:
+            return [-1, -1]
+        last = self._find_bound(nums, target, False)
+        return [first, last]
 
-    private int findBound(int[] nums, int target, boolean findFirst) {
-        int left = 0, right = nums.length - 1, result = -1;
-        while (left <= right) {
-            int mid = left + (right - left) / 2;
-            if (nums[mid] == target) {
-                result = mid;
-                if (findFirst) right = mid - 1; // search left for first occurrence
-                else left = mid + 1;             // search right for last occurrence
-            } else if (nums[mid] < target) left = mid + 1;
-            else right = mid - 1;
-        }
-        return result;
-    }
-}
+    def _find_bound(self, nums: list[int], target: int, find_first: bool) -> int:
+        left, right, result = 0, len(nums) - 1, -1
+        while left <= right:
+            mid = (left + right) // 2
+            if nums[mid] == target:
+                result = mid
+                if find_first:
+                    right = mid - 1   # search left for first occurrence
+                else:
+                    left = mid + 1    # search right for last occurrence
+            elif nums[mid] < target:
+                left = mid + 1
+            else:
+                right = mid - 1
+        return result
 ```

@@ -28,8 +28,8 @@ Build a frequency map of `t`. Expand `right` until all characters are frequency-
 ┌──────────────────────────────────┬─────────────────────────────────────────────────┐
 │ Decision                         │ Why                                             │
 ├──────────────────────────────────┼─────────────────────────────────────────────────┤
-│ need = tmap.size()               │ Count distinct chars, not t.length().           │
-│ (not t.length())                 │ t="AAB" → need=2, not 3                         │
+│ need = len(tmap)                 │ Count distinct chars, not len(t).               │
+│ (not len(t))                     │ t="AAB" → need=2, not 3                         │
 ├──────────────────────────────────┼─────────────────────────────────────────────────┤
 │ formed++ only when               │ Need ALL required copies of a char,             │
 │ smap[c] == tmap[c]               │ not just the first occurrence                   │
@@ -49,7 +49,7 @@ Build a frequency map of `t`. Expand `right` until all characters are frequency-
 ## Pseudocode
 ```
 build tmap (char → freq) from t
-need = tmap.size(), formed = 0, left = 0
+need = len(tmap), formed = 0, left = 0
 minLength = MAX, minStart = 0
 
 for each right in 0..s.length-1:
@@ -78,8 +78,8 @@ return minLength == MAX ? "" : s[minStart .. minStart + minLength]
 - `minStart` and `minLength` **must update together** — only inside `if (windowSize < minLength)`
 - `formed++` only when count **exactly matches**, not just when char appears
 - `formed--` only when removing left char drops count **below** required (extra copies are safe to lose)
-- `need = tmap.size()` — distinct char count, not `t.length()`
-- Return `""` when no window found (`minLength == Integer.MAX_VALUE`)
+- `need = len(tmap)` — distinct char count, not `len(t)`
+- Return `""` when no window found (`min_length == math.inf`)
 
 ## Dry Run
 s = `"ADOBECODEBANC"`, t = `"ABC"`
@@ -122,38 +122,29 @@ Result: s.substring(9, 9+4) = "BANC" ✓
 ```
 
 ## Boilerplate Template
-```java
-class Solution {
-    public String minWindow(String s, String t) {
-        Map<Character, Integer> tmap = new HashMap<>();
-        for (char c : t.toCharArray()) tmap.merge(c, 1, Integer::sum);
-        int need = tmap.size(), formed = 0;
+```python
+class Solution:
+    def minWindow(self, s: str, t: str) -> str:
+        tmap = Counter(t)
+        need, formed = len(tmap), 0
 
-        Map<Character, Integer> smap = new HashMap<>();
-        int left = 0, right = 0, minLength = Integer.MAX_VALUE, minStart = 0;
+        smap: dict[str, int] = defaultdict(int)
+        left, min_length, min_start = 0, math.inf, 0
 
-        while (right < s.length()) {
-            var rc = s.charAt(right);
-            smap.merge(rc, 1, Integer::sum);
-            if (tmap.containsKey(rc) && smap.get(rc).equals(tmap.get(rc)))
-                formed++;
+        for right, rc in enumerate(s):
+            smap[rc] += 1
+            if rc in tmap and smap[rc] == tmap[rc]:
+                formed += 1
 
-            while (need == formed) {
-                var winSize = right - left + 1;
-                if (winSize < minLength) {
-                    minStart = left;
-                    minLength = winSize;
-                }
-                var lc = s.charAt(left);
-                smap.merge(lc, -1, Integer::sum);
-                if (tmap.containsKey(lc) && smap.get(lc) < tmap.get(lc))
-                    formed--;
-                left++;
-            }
-            right++;
-        }
+            while need == formed:
+                win_size = right - left + 1
+                if win_size < min_length:
+                    min_start, min_length = left, win_size
+                lc = s[left]
+                smap[lc] -= 1
+                if lc in tmap and smap[lc] < tmap[lc]:
+                    formed -= 1
+                left += 1
 
-        return minLength == Integer.MAX_VALUE ? "" : s.substring(minStart, minStart + minLength);
-    }
-}
+        return "" if min_length == math.inf else s[min_start:min_start + min_length]
 ```

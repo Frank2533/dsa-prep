@@ -42,8 +42,8 @@ If `nums[mid] < nums[mid+1]`, the peak must be to the right (the rising slope co
 left = 0, right = n-1
 while left < right:
     mid = (left + right) / 2
-    if nums[mid] < nums[mid+1]: left = mid + 1   // peak to the right
-    else: right = mid                             // peak at mid or to left
+    if nums[mid] < nums[mid+1]: left = mid + 1   # peak to the right
+    else: right = mid                             # peak at mid or to left
 return left
 ```
 
@@ -65,16 +65,15 @@ left=2 = right=2 → return 2 (nums[2]=3 is peak) ✓
 ```
 
 ## Boilerplate Template
-```java
-class Solution {
-    public int findPeakElement(int[] nums) {
-        int left = 0, right = nums.length - 1;
-        while (left < right) {
-            int mid = left + (right - left) / 2;
-            if (nums[mid] < nums[mid + 1]) left = mid + 1; // ascending → peak right
-            else right = mid;                               // descending → peak at mid or left
-        }
-        return left;
-    }
-}
+```python
+class Solution:
+    def findPeakElement(self, nums: list[int]) -> int:
+        left, right = 0, len(nums) - 1
+        while left < right:
+            mid = (left + right) // 2
+            if nums[mid] < nums[mid + 1]:
+                left = mid + 1    # ascending → peak right
+            else:
+                right = mid       # descending → peak at mid or left
+        return left
 ```

@@ -19,14 +19,14 @@ Like reading a license plate from both ends simultaneously, skipping any decorat
 Two pointers from both ends; skip non-alphanumeric characters; compare lowercased characters. Return false on first mismatch.
 
 ## Approach
-`left = 0`, `right = s.length()-1`. Skip non-alphanumeric on both sides. Compare `toLowerCase(s[left]) == toLowerCase(s[right])`. If mismatch, return false. If pointers cross, return true.
+`left = 0`, `right = len(s) - 1`. Skip non-alphanumeric (`not s[i].isalnum()`) on both sides. Compare `s[left].lower() == s[right].lower()`. If mismatch, return false. If pointers cross, return true.
 
 ## Mental Model
 ```
 ┌──────────────────────────────────────┬───────────────────────────────────────┐
 │ Decision                             │ Why                                   │
 ├──────────────────────────────────────┼───────────────────────────────────────┤
-│ Character.isLetterOrDigit(c)         │ Only alphanumeric counts — spaces,    │
+│ c.isalnum()                          │ Only alphanumeric counts — spaces,    │
 │                                      │ commas, etc. are skipped              │
 ├──────────────────────────────────────┼───────────────────────────────────────┤
 │ toLowerCase before comparing         │ "A" and "a" are the same palindrome   │
@@ -43,9 +43,9 @@ left = 0, right = n-1
 while left < right:
     while left < right AND !isAlphanumeric(s[left]): left++
     while left < right AND !isAlphanumeric(s[right]): right--
-    if toLowerCase(s[left]) != toLowerCase(s[right]): return false
+    if toLowerCase(s[left]) != toLowerCase(s[right]): return False
     left++, right--
-return true
+return True
 ```
 
 ## Complexity
@@ -54,7 +54,7 @@ return true
 
 ## Watch Out For
 - Skip condition must also check `left < right` — pointers could cross during skipping
-- Don't convert entire string to char array unnecessarily; use `charAt()`
+- Don't build a cleaned copy (`''.join(filter(...))`) unless asked — two pointers keep it O(1) space
 - Input with only non-alphanumeric characters (e.g. `" "`) → returns true (valid empty palindrome)
 
 ## Dry Run
@@ -63,23 +63,22 @@ Input: `"A man, a plan, a canal: Panama"`
 left=0(A), right=29(a) → 'a'=='a' ✓ → left=1, right=28
 skip '  ',' ',',' → left=2(m), right=27(m) → match ✓
 ...continues matching m-a-n-a-c-a-n-a-l-p-a-n-a-m-a
-→ return true ✓
+→ return True ✓
 ```
 
 ## Boilerplate Template
-```java
-class Solution {
-    public boolean isPalindrome(String s) {
-        int left = 0, right = s.length() - 1;
-        while (left < right) {
-            while (left < right && !Character.isLetterOrDigit(s.charAt(left))) left++;
-            while (left < right && !Character.isLetterOrDigit(s.charAt(right))) right--;
-            if (Character.toLowerCase(s.charAt(left)) != Character.toLowerCase(s.charAt(right)))
-                return false;
-            left++;
-            right--;
-        }
-        return true;
-    }
-}
+```python
+class Solution:
+    def isPalindrome(self, s: str) -> bool:
+        left, right = 0, len(s) - 1
+        while left < right:
+            while left < right and not s[left].isalnum():
+                left += 1
+            while left < right and not s[right].isalnum():
+                right -= 1
+            if s[left].lower() != s[right].lower():
+                return False
+            left += 1
+            right -= 1
+        return True
 ```

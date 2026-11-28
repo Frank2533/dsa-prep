@@ -19,7 +19,7 @@ Like reading a sorted number line and keeping a sliding window of k numbers clos
 BST inorder gives sorted values. Maintain a deque of size k. For each new value in inorder: if deque has k elements, compare which end is farther from target — remove the farther one, add new value.
 
 ## Approach
-Inorder traversal (iterative or recursive). Maintain `Deque<Integer>` of size k. For each `val`: if `deque.size() == k`, compare `|val - target|` vs `|deque.peekFirst() - target|`. If new val is closer, remove front; else stop (sorted order means remaining vals are even farther). Add val if deque not full.
+Inorder traversal (iterative or recursive). Maintain a `deque` of size k. For each `val`: if `len(window) == k`, compare `|val - target|` vs `|window[0] - target|`. If new val is closer, remove front; else stop (sorted order means remaining vals are even farther). Add val if deque not full.
 
 ## Mental Model
 ```
@@ -41,19 +41,19 @@ Inorder traversal (iterative or recursive). Maintain `Deque<Integer>` of size k.
 
 ## Pseudocode
 ```
-deque = ArrayDeque()
+window = deque()
 
 inorder(node):
-    if node == null: return
+    if node is None: return
     inorder(node.left)
-    if deque.size() == k:
+    if len(deque) == k:
         if |node.val - target| >= |deque.front - target|:
-            return  // early exit — getting farther
+            return  # early exit — getting farther
         deque.pollFirst()
     deque.addLast(node.val)
     inorder(node.right)
 
-return new ArrayList(deque)
+return list(deque)
 ```
 
 ## Complexity
@@ -84,31 +84,26 @@ Result: [3,4] ✓
 ```
 
 ## Boilerplate Template
-```java
-import java.util.*;
+```python
+from collections import deque
 
-class Solution {
-    private Deque<Integer> deque = new ArrayDeque<>();
-    private double target;
-    private int k;
 
-    public List<Integer> closestKValues(TreeNode root, double target, int k) {
-        this.target = target;
-        this.k = k;
-        inorder(root);
-        return new ArrayList<>(deque);
-    }
+class Solution:
+    def closestKValues(self, root: TreeNode | None, target: float, k: int) -> list[int]:
+        window: deque[int] = deque()
 
-    private void inorder(TreeNode node) {
-        if (node == null) return;
-        inorder(node.left);
-        if (deque.size() == k) {
-            // if new value is not closer than the front, we're done
-            if (Math.abs(node.val - target) >= Math.abs(deque.peekFirst() - target)) return;
-            deque.pollFirst();
-        }
-        deque.addLast(node.val);
-        inorder(node.right);
-    }
-}
+        def inorder(node: TreeNode | None) -> None:
+            if not node:
+                return
+            inorder(node.left)
+            if len(window) == k:
+                # if new value is not closer than the front, we're done
+                if abs(node.val - target) >= abs(window[0] - target):
+                    return
+                window.popleft()
+            window.append(node.val)
+            inorder(node.right)
+
+        inorder(root)
+        return list(window)
 ```

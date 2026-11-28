@@ -40,15 +40,15 @@ Add the head of each non-null list to a min-heap. Use a dummy node. While heap n
 ## Pseudocode
 ```
 heap = min-heap ordered by node.val
-for each list head: if not null, heap.add(head)
+for each list head: if not None, heappush(heap, (head.val, i, head))
 
-dummy = new Node(0)
+dummy = Node(0)
 curr = dummy
 while heap not empty:
-    node = heap.poll()
+    node = heappop(heap)
     curr.next = node
     curr = curr.next
-    if node.next != null: heap.add(node.next)
+    if node.next: heappush(heap, (node.next.val, i, node.next))
 
 return dummy.next
 ```
@@ -58,7 +58,7 @@ return dummy.next
 - Space: O(k) — heap size
 
 ## Watch Out For
-- Custom comparator: `(a, b) -> a.val - b.val` for min-heap of ListNodes
+- Push `(node.val, i, node)` — the index `i` breaks ties so `heapq` never compares two ListNodes (that raises `TypeError`)
 - Skip null list heads when initializing
 - Push `node.next` only if not null
 
@@ -75,24 +75,22 @@ Result: 1→1→2→3→4→4→5→6 ✓
 ```
 
 ## Boilerplate Template
-```java
-import java.util.*;
+```python
+import heapq
 
-class Solution {
-    public ListNode mergeKLists(ListNode[] lists) {
-        PriorityQueue<ListNode> heap = new PriorityQueue<>((a, b) -> a.val - b.val);
-        for (ListNode head : lists) {
-            if (head != null) heap.offer(head);
-        }
 
-        ListNode dummy = new ListNode(0), curr = dummy;
-        while (!heap.isEmpty()) {
-            ListNode node = heap.poll();
-            curr.next = node;
-            curr = curr.next;
-            if (node.next != null) heap.offer(node.next);
-        }
-        return dummy.next;
-    }
-}
+class Solution:
+    def mergeKLists(self, lists: list[ListNode | None]) -> ListNode | None:
+        # (val, i, node) — i breaks ties so heapq never compares ListNode objects
+        heap = [(head.val, i, head) for i, head in enumerate(lists) if head]
+        heapq.heapify(heap)
+
+        dummy = curr = ListNode(0)
+        while heap:
+            _, i, node = heapq.heappop(heap)
+            curr.next = node
+            curr = curr.next
+            if node.next:
+                heapq.heappush(heap, (node.next.val, i, node.next))
+        return dummy.next
 ```

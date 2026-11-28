@@ -41,9 +41,9 @@ Two pointers traverse both lists (A then B, B then A). They walk the same total 
 ```
 pA = headA, pB = headB
 while pA != pB:
-    pA = (pA == null) ? headB : pA.next
-    pB = (pB == null) ? headA : pB.next
-return pA  // intersection node or null
+    pA = pA.next if pA else headB
+    pB = pB.next if pB else headA
+return pA  # intersection node or None
 ```
 
 ## Complexity
@@ -59,21 +59,18 @@ return pA  // intersection node or null
 A: 1→2→3→c1→c2→c3
 B: 4→5→c1→c2→c3
 
-pA walks: 1,2,3,c1,c2,c3,null→4,5,c1 ✓
-pB walks: 4,5,c1,c2,c3,null→1,2,3,c1 ✓
+pA walks: 1,2,3,c1,c2,c3,None→4,5,c1 ✓
+pB walks: 4,5,c1,c2,c3,None→1,2,3,c1 ✓
 Both reach c1 at same step → intersection = c1
 ```
 
 ## Boilerplate Template
-```java
-public class Solution {
-    public ListNode getIntersectionNode(ListNode headA, ListNode headB) {
-        ListNode pA = headA, pB = headB;
-        while (pA != pB) {
-            pA = (pA == null) ? headB : pA.next;
-            pB = (pB == null) ? headA : pB.next;
-        }
-        return pA; // null if no intersection
-    }
-}
+```python
+class Solution:
+    def getIntersectionNode(self, headA: ListNode | None, headB: ListNode | None) -> ListNode | None:
+        pA, pB = headA, headB
+        while pA is not pB:
+            pA = pA.next if pA else headB
+            pB = pB.next if pB else headA
+        return pA  # None if no intersection
 ```

@@ -19,7 +19,7 @@ Like finding the k most popular songs on a playlist — count plays, keep a lead
 Build a frequency map. Use a min-heap of size k with a custom comparator: lower frequency gets polled first; on equal frequency, lexicographically larger gets polled first (so the heap retains the alphabetically smaller ones).
 
 ## Approach
-Frequency map. Min-heap with comparator `(a, b) -> freqA == freqB ? b.compareTo(a) : freqA - freqB`. Add all words; when heap size > k, poll. Result = heap in reverse order.
+Frequency map. Min-heap of `Item(word, freq)` whose `__lt__` orders by freq asc, then lex-DESC on ties. Push every word; when `len(heap) > k`, pop. Result = heap in reverse order.
 
 ## Mental Model
 ```
@@ -30,7 +30,7 @@ Frequency map. Min-heap with comparator `(a, b) -> freqA == freqB ? b.compareTo(
 │                                      │ keeps top k most frequent             │
 ├──────────────────────────────────────┼───────────────────────────────────────┤
 │ On equal freq: poll lex-LARGER       │ We want to KEEP lex-smaller words;    │
-│ (comparator: b.compareTo(a))         │ min-heap polls "smallest" first       │
+│ (__lt__: self.word > other)          │ min-heap polls "smallest" first       │
 ├──────────────────────────────────────┼───────────────────────────────────────┤
 │ Reverse heap to get result           │ Heap order is least-priority first;   │
 │                                      │ result needs most-frequent first      │
@@ -40,16 +40,16 @@ Frequency map. Min-heap with comparator `(a, b) -> freqA == freqB ? b.compareTo(
 ## Pseudocode
 ```
 freq = count each word
-heap = min-heap with comparator:
-    (a, b) -> freq[a]==freq[b] ? b.compareTo(a) : freq[a]-freq[b]
+heap = min-heap of Item(word, freq), Item.__lt__:
+    freq asc; on tie, lex-LARGER word is 'smaller' (evicted first)
 
 for each word:
-    heap.offer(word)
-    if heap.size() > k: heap.poll()
+    heappush(heap, Item(word, freq[word]))
+    if len(heap) > k: heappop(heap)
 
 result = []
-while heap not empty: result.addFirst(heap.poll())
-return result
+while heap: result.append(heappop(heap))
+return result[::-1]   # popped worst-first → reverse
 ```
 
 ## Complexity
@@ -73,26 +73,34 @@ Reversed: ["i","love"] ✓
 ```
 
 ## Boilerplate Template
-```java
-import java.util.*;
+```python
+import heapq
+from collections import Counter
 
-class Solution {
-    public List<String> topKFrequent(String[] words, int k) {
-        Map<String, Integer> freq = new HashMap<>();
-        for (String w : words) freq.merge(w, 1, Integer::sum);
 
-        // min-heap: poll lowest freq; on tie, poll lex-larger (keep lex-smaller)
-        PriorityQueue<String> heap = new PriorityQueue<>((a, b) ->
-            freq.get(a).equals(freq.get(b)) ? b.compareTo(a) : freq.get(a) - freq.get(b));
+class Item:
+    """Heap entry: 'smaller' = evicted first (lower freq; on tie, lex-larger word)."""
+    def __init__(self, word: str, freq: int):
+        self.word, self.freq = word, freq
 
-        for (String w : freq.keySet()) {
-            heap.offer(w);
-            if (heap.size() > k) heap.poll();
-        }
+    def __lt__(self, other: "Item") -> bool:
+        if self.freq != other.freq:
+            return self.freq < other.freq
+        return self.word > other.word
 
-        LinkedList<String> result = new LinkedList<>();
-        while (!heap.isEmpty()) result.addFirst(heap.poll()); // reverse order
-        return result;
-    }
-}
+
+class Solution:
+    def topKFrequent(self, words: list[str], k: int) -> list[str]:
+        freq = Counter(words)
+
+        # min-heap of size k: pop lowest freq; on tie, pop lex-larger (keep lex-smaller)
+        heap: list[Item] = []
+        for w, f in freq.items():
+            heapq.heappush(heap, Item(w, f))
+            if len(heap) > k:
+                heapq.heappop(heap)
+
+        result = [heapq.heappop(heap).word for _ in range(len(heap))]
+        return result[::-1]  # reverse: best first
+        # simpler O(n log n): return sorted(freq, key=lambda w: (-freq[w], w))[:k]
 ```

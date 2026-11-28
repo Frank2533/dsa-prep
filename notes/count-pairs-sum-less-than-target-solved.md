@@ -52,7 +52,7 @@ return count
 ╔═══════════════════════╦════════════════╦══════════════════════════════════════════════╗
 ║ Component             ║ Cost           ║ Why                                          ║
 ╠═══════════════════════╬════════════════╬══════════════════════════════════════════════╣
-║ Sort                  ║ O(n log n)     ║ Collections.sort                              ║
+║ Sort                  ║ O(n log n)     ║ list.sort() (Timsort)                         ║
 ║ Two-pointer scan      ║ O(n)           ║ left and right each move at most n times      ║
 ║ Total                 ║ O(n log n)     ║ sort dominates                                ║
 ╚═══════════════════════╩════════════════╩══════════════════════════════════════════════╝
@@ -91,17 +91,14 @@ Array sorted: `[-7,-6,-2,-1,2,3,5]`, target=-2
 - left=3, right=3 → loop ends → **count = 10**
 
 ## Boiler Plate Template
-```java
-int left = 0, right = nums.size() - 1, count = 0;
-Collections.sort(nums);
-while (left < right) {
-    int sum = nums.get(left) + nums.get(right);
-    if (sum < target) {
-        count += right - left;
-        left++;
-    } else {
-        right--;
-    }
-}
-return count;
+```python
+nums.sort()
+left, right, count = 0, len(nums) - 1, 0
+while left < right:
+    if nums[left] + nums[right] < target:
+        count += right - left
+        left += 1
+    else:
+        right -= 1
+return count
 ```

@@ -37,14 +37,14 @@ together guarantee a valid tree.
 ├─────────────────────────┼────────────────────────────────────────────────────┤
 │ No explicit cycle check │ n-1 edges + connected ≡ acyclic by definition      │
 ├─────────────────────────┼────────────────────────────────────────────────────┤
-│ getOrDefault for nodes  │ Isolated nodes won't appear in adjList             │
-│ with no edges           │ — avoids NPE                                       │
+│ defaultdict(list)       │ Isolated nodes won't appear in adjList             │
+│ with no edges           │ — avoids KeyError                                  │
 └─────────────────────────┴────────────────────────────────────────────────────┘
 ```
 
 ## Pseudocode
 ```
-if edges.length != n - 1 → return false
+if edges.length != n - 1 → return False
 
 build undirected adjList
 count = 0, visited = {}
@@ -72,7 +72,7 @@ Can't do better — must read all edges at least once to verify connectivity.
 ## Watch Out For
 - Must check `edges.length == n-1` BEFORE DFS — a connected cyclic graph passes the component check alone
 - Undirected graph → add edge both ways in adjList
-- Use `getOrDefault` for isolated nodes to avoid NPE
+- Use `defaultdict(list)` so isolated nodes return `[]` instead of raising `KeyError`
 
 ## Dry Run
 ```
@@ -80,44 +80,38 @@ n=5, edges=[[0,1],[0,2],[0,3],[1,4]]
 edges.length=4 == n-1=4 ✓
 
 DFS from 0 → visits 0,1,2,3,4 → count=1
-return true ✓
+return True ✓
 
 n=5, edges=[[0,1],[1,2],[2,3],[1,3],[1,4]]
-edges.length=5 != n-1=4 → return false ✓
+edges.length=5 != n-1=4 → return False ✓
 ```
 
 ## Boilerplate Template
-```java
-import java.util.*;
+```python
+class Solution:
+    def validTree(self, n: int, edges: list[list[int]]) -> bool:
+        if len(edges) != n - 1:
+            return False
 
-class Solution {
-    public boolean validTree(int n, int[][] edges) {
-        if (edges.length != n - 1) return false;
+        graph: dict[int, list[int]] = defaultdict(list)
+        for a, b in edges:
+            graph[a].append(b)
+            graph[b].append(a)
 
-        Map<Integer, List<Integer>> graph = new HashMap<>();
-        for (int[] edge : edges) {
-            int a = edge[0], b = edge[1];
-            graph.computeIfAbsent(a, k -> new ArrayList<>()).add(b);
-            graph.computeIfAbsent(b, k -> new ArrayList<>()).add(a);
-        }
+        visited: set[int] = set()
 
-        Set<Integer> visited = new HashSet<>();
-        int count = 0;
-        for (int i = 0; i < n; i++) {
-            if (!visited.contains(i)) {
-                dfs(graph, visited, i);
-                count++;
-            }
-        }
-        return count == 1;
-    }
+        def dfs(node: int) -> None:
+            if node in visited:
+                return
+            visited.add(node)
+            for nbr in graph[node]:
+                dfs(nbr)
 
-    private void dfs(Map<Integer, List<Integer>> graph, Set<Integer> visited, int node) {
-        if (visited.contains(node)) return;
-        visited.add(node);
-        for (int nbr : graph.getOrDefault(node, Collections.emptyList()))
-            dfs(graph, visited, nbr);
-    }
-}
+        count = 0
+        for i in range(n):
+            if i not in visited:
+                dfs(i)
+                count += 1
+        return count == 1
 ```
 

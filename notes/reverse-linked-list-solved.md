@@ -39,13 +39,13 @@ Three pointers: `prev = null`, `curr = head`. At each step: save `curr.next`, se
 
 ## Pseudocode
 ```
-prev = null
+prev = None
 curr = head
-while curr != null:
-    next = curr.next      // save forward link
-    curr.next = prev      // flip pointer backward
-    prev = curr           // advance prev
-    curr = next           // advance curr
+while curr is not None:
+    next = curr.next      # save forward link
+    curr.next = prev      # flip pointer backward
+    prev = curr           # advance prev
+    curr = next           # advance curr
 return prev
 ```
 
@@ -61,25 +61,22 @@ return prev
 ## Dry Run
 Input: `1 → 2 → 3 → null`
 ```
-prev=null, curr=1: next=2, 1.next=null, prev=1, curr=2
+prev=None, curr=1: next=2, 1.next=None, prev=1, curr=2
 prev=1,    curr=2: next=3, 2.next=1,    prev=2, curr=3
-prev=2,    curr=3: next=null, 3.next=2, prev=3, curr=null
-Return prev=3 → 3 → 2 → 1 → null ✓
+prev=2,    curr=3: next=None, 3.next=2, prev=3, curr=None
+Return prev=3 → 3 → 2 → 1 → None ✓
 ```
 
 ## Boilerplate Template
-```java
-class Solution {
-    public ListNode reverseList(ListNode head) {
-        ListNode prev = null;
-        ListNode curr = head;
-        while (curr != null) {
-            ListNode next = curr.next; // save before breaking link
-            curr.next = prev;
-            prev = curr;
-            curr = next;
-        }
-        return prev; // new head
-    }
-}
+```python
+class Solution:
+    def reverseList(self, head: ListNode | None) -> ListNode | None:
+        prev = None
+        curr = head
+        while curr:
+            nxt = curr.next  # save before breaking link
+            curr.next = prev
+            prev = curr
+            curr = nxt
+        return prev  # new head
 ```

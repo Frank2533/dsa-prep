@@ -32,7 +32,7 @@ into the back of the queue. Increment depth after each level completes.
 ├─────────────────────────┼────────────────────────────────────────────────┤
 │ BFS over DFS            │ BFS level == depth naturally, no extra param   │
 ├─────────────────────────┼────────────────────────────────────────────────┤
-│ Queue<NestedInteger>    │ Each slot is one element, not a whole list     │
+│ deque[NestedInteger]    │ Each slot is one element, not a whole list     │
 ├─────────────────────────┼────────────────────────────────────────────────┤
 │ addAll() not add()      │ add() re-queues the list itself → infinite     │
 │ when expanding a list   │ loop; addAll() queues the children inside it   │
@@ -46,9 +46,9 @@ into the back of the queue. Increment depth after each level completes.
 init queue with all elements of nestedList
 depth = 1
 while queue not empty:
-    levelSize = queue.size()
+    levelSize = len(queue)
     for i in 0..levelSize:
-        element = queue.poll()
+        element = queue.popleft()
         if element.isInteger():
             sum += element.getInteger() × depth
         else:
@@ -63,7 +63,7 @@ return sum
 
 ## Watch Out For
 - Using `levelSize` as depth — it's the element count, not the depth
-- `queue.add(element)` when element is a list → re-queues the same list → infinite loop
+- `queue.append(element)` when element is a list → re-queues the same list → infinite loop (use `queue.extend(element.getList())`)
 - Forgetting `depth++` after the inner for-loop → everything multiplied by 1
 
 ## Dry Run
@@ -89,22 +89,18 @@ Level 2 — process 4 elements:
 Queue empty → return 10 ✅
 
 ## Boilerplate Template
-```java
-public int depthSum(List<NestedInteger> nestedList) {
-    var sum = 0;
-    Queue<NestedInteger> queue = new LinkedList<>(nestedList);
-    var depth = 1;
-    while (!queue.isEmpty()) {
-        int levelSize = queue.size();
-        for (var i = 0; i < levelSize; i++) {
-            var element = queue.poll();
-            if (element.isInteger())
-                sum += element.getInteger() * depth;
-            else
-                queue.addAll(element.getList());
-        }
-        depth++;
-    }
-    return sum;
-}
+```python
+def depthSum(self, nestedList: list["NestedInteger"]) -> int:
+    total = 0
+    queue = deque(nestedList)
+    depth = 1
+    while queue:
+        for _ in range(len(queue)):
+            element = queue.popleft()
+            if element.isInteger():
+                total += element.getInteger() * depth
+            else:
+                queue.extend(element.getList())
+        depth += 1
+    return total
 ```

@@ -40,7 +40,7 @@ Maintain `freq[]` array and `maxFreq`. Expand right, update freq and maxFreq. If
 
 ## Pseudocode
 ```
-freq = int[26], maxFreq = 0, left = 0, result = 0
+freq = [0] * 26, maxFreq = 0, left = 0, result = 0
 for right in 0..n-1:
     freq[s[right]]++
     maxFreq = max(maxFreq, freq[s[right]])
@@ -74,22 +74,18 @@ Result: 4 ✓ ("AABA" with 1 replacement → "AAAA")
 ```
 
 ## Boilerplate Template
-```java
-class Solution {
-    public int characterReplacement(String s, int k) {
-        int[] freq = new int[26];
-        int left = 0, maxFreq = 0, result = 0;
-        for (int right = 0; right < s.length(); right++) {
-            freq[s.charAt(right) - 'A']++;
-            maxFreq = Math.max(maxFreq, freq[s.charAt(right) - 'A']);
-            // if invalid window, slide left by 1
-            if ((right - left + 1) - maxFreq > k) {
-                freq[s.charAt(left) - 'A']--;
-                left++;
-            }
-            result = Math.max(result, right - left + 1);
-        }
-        return result;
-    }
-}
+```python
+class Solution:
+    def characterReplacement(self, s: str, k: int) -> int:
+        freq = [0] * 26
+        left = max_freq = result = 0
+        for right, ch in enumerate(s):
+            freq[ord(ch) - ord("A")] += 1
+            max_freq = max(max_freq, freq[ord(ch) - ord("A")])
+            # if invalid window, slide left by 1
+            if (right - left + 1) - max_freq > k:
+                freq[ord(s[left]) - ord("A")] -= 1
+                left += 1
+            result = max(result, right - left + 1)
+        return result
 ```

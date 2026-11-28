@@ -19,7 +19,7 @@ Two guest lists at a party — find names that appear on both lists, no duplicat
 Put one array in a HashSet, iterate the other and collect matches into a result Set — the result Set deduplicates for free.
 
 ## Approach
-Add all elements of nums1 to a HashSet. Iterate nums2; for each element found in the set, add it to a result HashSet (handles duplicates automatically). Stream result to int[].
+Add all elements of nums1 to a HashSet. Iterate nums2; for each element found in the set, add it to a result HashSet (handles duplicates automatically). Return `list(result)`.
 
 ## Mental Model
 
@@ -38,9 +38,9 @@ res  = HashSet()
 
 for n in nums2:
     if n in set1:
-        res.add(n)
+        res.append(n)
 
-return res as int[]
+return list(res)
 ```
 
 ## Complexity
@@ -66,7 +66,7 @@ return res as int[]
 
 ## Watch Out For
 - Use a result **Set** not List — List accumulates duplicates from nums2
-- `List.toArray(new int[0])` won't compile — needs `stream().mapToInt(Integer::intValue).toArray()`
+- `set1 & set2` does the whole thing in one expression — but be ready to explain the O(n + m) mechanics
 - Put the **smaller** array in the set, iterate the other — saves space
 
 ## Dry Run
@@ -85,21 +85,15 @@ Result: [9,4] ✓
 ```
 
 ## Boilerplate Template
-```java
-class Solution {
-    public int[] intersection(int[] nums1, int[] nums2) {
-        // put smaller array in set to save space
-        if (nums1.length > nums2.length) return intersection(nums2, nums1);
+```python
+class Solution:
+    def intersection(self, nums1: list[int], nums2: list[int]) -> list[int]:
+        # put smaller array in set to save space
+        if len(nums1) > len(nums2):
+            return self.intersection(nums2, nums1)
 
-        Set<Integer> set1 = new HashSet<>();
-        for (int n : nums1) set1.add(n);
-
-        Set<Integer> res = new HashSet<>();
-        for (int n : nums2) {
-            if (set1.contains(n)) res.add(n);
-        }
-
-        return res.stream().mapToInt(Integer::intValue).toArray();
-    }
-}
+        set1 = set(nums1)
+        res = {n for n in nums2 if n in set1}
+        return list(res)
+        # one-liner: return list(set(nums1) & set(nums2))
 ```

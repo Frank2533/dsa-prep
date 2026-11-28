@@ -36,7 +36,7 @@ Build adjacency list with virtual node 0 connected to every house via well cost.
 ```
 for i = 1..n: add edges 0↔i with cost wells[i-1]
 for each pipe [a,b,c]: add edges a↔b with cost c
-minHeap.offer(node=0, cost=0)
+heappush(minHeap, (0, 0))  # (cost, node)
 while heap not empty:
   poll (node, cost)
   if visited: skip
@@ -97,39 +97,35 @@ Return 6 ✅  (well house2=1 + well house1=5, pipe too expensive at 10)
 
 ## Boiler Plate Template
 
-```java
-class Solution {
-    public int minCostToSupplyWater(int n, int[] wells, int[][] pipes) {
-        int total = 0;
-        Map<Integer, List<HouseCost>> graph = new HashMap<>();
+```python
+import heapq
+from collections import defaultdict
 
-        for (var i = 1; i <= n; i++) {
-            graph.computeIfAbsent(0, k -> new ArrayList<>()).add(new HouseCost(i, wells[i - 1]));
-            graph.computeIfAbsent(i, k -> new ArrayList<>()).add(new HouseCost(0, wells[i - 1]));
-        }
-        for (var pipe : pipes) {
-            int a = pipe[0], b = pipe[1], c = pipe[2];
-            graph.computeIfAbsent(a, k -> new ArrayList<>()).add(new HouseCost(b, c));
-            graph.computeIfAbsent(b, k -> new ArrayList<>()).add(new HouseCost(a, c));
-        }
 
-        PriorityQueue<HouseCost> minHeap = new PriorityQueue<>((a, b) -> a.cost - b.cost);
-        minHeap.offer(new HouseCost(0, 0));
-        Set<Integer> visited = new HashSet<>();
+class Solution:
+    def minCostToSupplyWater(self, n: int, wells: list[int], pipes: list[list[int]]) -> int:
+        total = 0
+        graph: dict[int, list[tuple[int, int]]] = defaultdict(list)  # node -> [(cost, nbr)]
 
-        while (!minHeap.isEmpty()) {
-            var curr = minHeap.poll();
-            int currNode = curr.edge, currCost = curr.cost;
-            if (visited.contains(currNode)) continue;
-            visited.add(currNode);
-            total += currCost;
-            for (var nbr : graph.getOrDefault(currNode, Collections.emptyList()))
-                if (!visited.contains(nbr.edge)) minHeap.offer(new HouseCost(nbr.edge, nbr.cost));
-        }
+        for i in range(1, n + 1):
+            graph[0].append((wells[i - 1], i))
+            graph[i].append((wells[i - 1], 0))
+        for a, b, c in pipes:
+            graph[a].append((c, b))
+            graph[b].append((c, a))
 
-        return total;
-    }
+        min_heap = [(0, 0)]  # (cost, node)
+        visited: set[int] = set()
 
-    record HouseCost(int edge, int cost) {}
-}
+        while min_heap:
+            curr_cost, curr_node = heapq.heappop(min_heap)
+            if curr_node in visited:
+                continue
+            visited.add(curr_node)
+            total += curr_cost
+            for cost, nbr in graph[curr_node]:
+                if nbr not in visited:
+                    heapq.heappush(min_heap, (cost, nbr))
+
+        return total
 ```

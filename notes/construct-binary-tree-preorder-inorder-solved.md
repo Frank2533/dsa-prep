@@ -41,12 +41,12 @@ HashMap for O(1) inorder index lookup. Recursive: `build(preStart, inStart, inEn
 ## Pseudocode
 ```
 inorderMap = {val → index} for inorder
-preIdx = 0  // global or pass as param
+preIdx = 0  # global or pass as param
 
 build(inStart, inEnd):
-    if inStart > inEnd: return null
+    if inStart > inEnd: return None
     rootVal = preorder[preIdx++]
-    root = new TreeNode(rootVal)
+    root = TreeNode(rootVal)
     mid = inorderMap[rootVal]
     root.left = build(inStart, mid-1)
     root.right = build(mid+1, inEnd)
@@ -75,29 +75,23 @@ return Node(3, left=9, right=Node(20,15,7)) ✓
 ```
 
 ## Boilerplate Template
-```java
-import java.util.*;
+```python
+class Solution:
+    def buildTree(self, preorder: list[int], inorder: list[int]) -> TreeNode | None:
+        inorder_map = {val: i for i, val in enumerate(inorder)}
+        pre_idx = 0
 
-class Solution {
-    private int preIdx = 0;
-    private Map<Integer, Integer> inorderMap;
-    private int[] preorder;
+        def build(in_start: int, in_end: int) -> TreeNode | None:
+            nonlocal pre_idx
+            if in_start > in_end:
+                return None
+            root_val = preorder[pre_idx]
+            pre_idx += 1
+            root = TreeNode(root_val)
+            mid = inorder_map[root_val]
+            root.left = build(in_start, mid - 1)   # left before right (preorder)
+            root.right = build(mid + 1, in_end)
+            return root
 
-    public TreeNode buildTree(int[] preorder, int[] inorder) {
-        this.preorder = preorder;
-        inorderMap = new HashMap<>();
-        for (int i = 0; i < inorder.length; i++) inorderMap.put(inorder[i], i);
-        return build(0, inorder.length - 1);
-    }
-
-    private TreeNode build(int inStart, int inEnd) {
-        if (inStart > inEnd) return null;
-        int rootVal = preorder[preIdx++];
-        TreeNode root = new TreeNode(rootVal);
-        int mid = inorderMap.get(rootVal);
-        root.left = build(inStart, mid - 1);  // left before right (preorder)
-        root.right = build(mid + 1, inEnd);
-        return root;
-    }
-}
+        return build(0, len(inorder) - 1)
 ```

@@ -26,7 +26,7 @@ Do a post-order DFS so each node knows its children's best contributions before 
 ┌─────────────────────────┬──────────────────────────────────────────────────────┐
 │ Decision                │ Why                                                  │
 ├─────────────────────────┼──────────────────────────────────────────────────────┤
-│ Use Math.max(0, child)  │ A negative subtree hurts the sum — just don't        │
+│ Use max(0, child)       │ A negative subtree hurts the sum — just don't        │
 │                         │ extend into it. Treat it as 0 (don't go there).      │
 ├─────────────────────────┼──────────────────────────────────────────────────────┤
 │ currSum uses both sides │ We're asking "is the best path an arch through me?"  │
@@ -45,18 +45,18 @@ Do a post-order DFS so each node knows its children's best contributions before 
 
 ## Pseudocode
 ```
-globalMax = Integer.MIN_VALUE
+globalMax = -inf
 
 dfs(node):
-  if node == null → return 0
+  if node is None → return 0
 
-  leftGain  = max(0, dfs(node.left))   // ignore if negative
-  rightGain = max(0, dfs(node.right))  // ignore if negative
+  leftGain  = max(0, dfs(node.left))   # ignore if negative
+  rightGain = max(0, dfs(node.right))  # ignore if negative
 
-  archSum = node.val + leftGain + rightGain   // best path through this node
-  globalMax = max(globalMax, archSum)         // update global answer
+  archSum = node.val + leftGain + rightGain   # best path through this node
+  globalMax = max(globalMax, archSum)         # update global answer
 
-  return node.val + max(leftGain, rightGain)  // best single-arm for parent
+  return node.val + max(leftGain, rightGain)  # best single-arm for parent
 
 return globalMax
 ```
@@ -66,8 +66,8 @@ return globalMax
 - Space: O(H) — recursion stack, where H is tree height; O(log N) balanced, O(N) worst case (skewed)
 
 ## Watch Out For
-- Initialize `maxSum` to `Integer.MIN_VALUE`, not `0` — tree can be all negatives
-- `Math.max(0, childSum)` clamps negative subtrees, NOT negative node values
+- Initialize `global_max` to `-math.inf`, not `0` — tree can be all negatives
+- `max(0, child_sum)` clamps negative subtrees, NOT negative node values
 - The return value and the `currSum` are intentionally different — don't conflate them
 - Best path may not pass through root — always update global max at every node
 
@@ -93,26 +93,25 @@ Tree:
 Answer: **42** (path: 15 → 20 → 7)
 
 ## Boilerplate Template
-```java
-class Solution {
-    int globalMax = Integer.MIN_VALUE;
+```python
+class Solution:
+    def maxPathSum(self, root: TreeNode | None) -> int:
+        global_max = -math.inf
 
-    public int maxPathSum(TreeNode root) {
-        dfs(root);
-        return globalMax;
-    }
+        def dfs(node: TreeNode | None) -> int:
+            nonlocal global_max
+            if not node:
+                return 0
 
-    private int dfs(TreeNode node) {
-        if (node == null) return 0;
+            left_gain = max(0, dfs(node.left))
+            right_gain = max(0, dfs(node.right))
 
-        int leftGain  = Math.max(0, dfs(node.left));
-        int rightGain = Math.max(0, dfs(node.right));
+            # arch: best complete path through this node (update global)
+            global_max = max(global_max, node.val + left_gain + right_gain)
 
-        // arch: best complete path through this node (update global)
-        globalMax = Math.max(globalMax, node.val + leftGain + rightGain);
+            # single-arm: best extension we can offer the parent
+            return node.val + max(left_gain, right_gain)
 
-        // single-arm: best extension we can offer the parent
-        return node.val + Math.max(leftGain, rightGain);
-    }
-}
+        dfs(root)
+        return global_max
 ```

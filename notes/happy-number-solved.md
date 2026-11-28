@@ -41,10 +41,10 @@ Repeatedly compute sum of squares of digits. If it becomes 1, return true. If we
 ```
 seen = {}
 while n != 1:
-    if n in seen: return false
+    if n in seen: return False
     seen.add(n)
     n = sumOfSquaredDigits(n)
-return true
+return True
 
 sumOfSquaredDigits(n):
     sum = 0
@@ -69,31 +69,25 @@ sumOfSquaredDigits(n):
 19 → 1² + 9² = 1 + 81 = 82
 82 → 64 + 4 = 68
 68 → 36 + 64 = 100
-100 → 1 + 0 + 0 = 1 ✓ → return true
+100 → 1 + 0 + 0 = 1 ✓ → return True
 ```
 
 ## Boilerplate Template
-```java
-import java.util.*;
+```python
+class Solution:
+    def isHappy(self, n: int) -> bool:
+        seen: set[int] = set()
+        while n != 1:
+            if n in seen:
+                return False  # cycle detected
+            seen.add(n)
+            n = self._sum_squares(n)
+        return True
 
-class Solution {
-    public boolean isHappy(int n) {
-        Set<Integer> seen = new HashSet<>();
-        while (n != 1) {
-            if (!seen.add(n)) return false; // add returns false if already present
-            n = sumSquares(n);
-        }
-        return true;
-    }
-
-    private int sumSquares(int n) {
-        int sum = 0;
-        while (n > 0) {
-            int d = n % 10;
-            sum += d * d;
-            n /= 10;
-        }
-        return sum;
-    }
-}
+    def _sum_squares(self, n: int) -> int:
+        total = 0
+        while n > 0:
+            n, d = divmod(n, 10)
+            total += d * d
+        return total
 ```

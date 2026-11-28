@@ -57,23 +57,23 @@ for each char c:
     curr = curr * 10 + digit_value(c)
 
   if '+' or '-':
-    res = res + curr * sign     // flush curr into res
-    sign = (c == '-') ? -1 : 1  // update sign for NEXT number
+    res = res + curr * sign     # flush curr into res
+    sign = (c == '-') ? -1 : 1  # update sign for NEXT number
     curr = 0
 
   if '(':
-    stack.push(res)             // save outer accumulator
-    stack.push(sign)            // save sign that applies to sub-expression
-    res = 0                     // fresh accumulator for inner level
-    sign = +1                   // inner level starts positive
+    stack.push(res)             # save outer accumulator
+    stack.push(sign)            # save sign that applies to sub-expression
+    res = 0                     # fresh accumulator for inner level
+    sign = +1                   # inner level starts positive
 
   if ')':
-    res = res + curr * sign     // flush last number of sub-expression
-    res = res * stack.pop()     // apply saved sub-expression sign
-    res = res + stack.pop()     // merge into outer accumulator
+    res = res + curr * sign     # flush last number of sub-expression
+    res = res * stack.pop()     # apply saved sub-expression sign
+    res = res + stack.pop()     # merge into outer accumulator
     curr = 0
 
-return res + curr * sign        // catch the last number if never flushed
+return res + curr * sign        # catch the last number if never flushed
 ```
 
 ## Complexity
@@ -123,38 +123,31 @@ return: 1 + 2*1 = 3 ✓   (just `return res` would give 1 — wrong)
 If the string ends with `)`, the `)` block resets `curr=0`, so `curr*sign = 0` and only `res` matters — safe either way.
 
 ## Boilerplate Template
-```java
-import java.util.*;
+```python
+def evaluate_expression(s: str) -> int:
+    stack: list[int] = []
+    curr, res, sign = 0, 0, 1
 
-public class Main {
-    public Integer evaluate_expression(String s) {
-        Stack<Integer> stack = new Stack<>();
-        int curr = 0, res = 0, sign = 1;
+    for c in s:
+        if c.isdigit():
+            curr = curr * 10 + int(c)
 
-        for (var c : s.toCharArray()) {
-            if (Character.isDigit(c)) {
-                curr = curr * 10 + (c - '0');
+        elif c in "+-":
+            res += curr * sign
+            sign = -1 if c == "-" else 1
+            curr = 0
 
-            } else if (c == '+' || c == '-') {
-                res = res + curr * sign;
-                sign = (c == '-') ? -1 : 1;
-                curr = 0;
+        elif c == "(":
+            stack.append(res)
+            stack.append(sign)
+            res, sign = 0, 1
 
-            } else if (c == '(') {
-                stack.push(res);
-                stack.push(sign);
-                res = 0;
-                sign = 1;
+        elif c == ")":
+            res += curr * sign
+            res *= stack.pop()   # saved sub-expression sign
+            res += stack.pop()   # saved outer res
+            curr = 0
+        # spaces fall through and are ignored
 
-            } else { // ')'
-                res = res + curr * sign;
-                res = res * stack.pop();  // saved sub-expression sign
-                res = res + stack.pop();  // saved outer res
-                curr = 0;
-            }
-        }
-
-        return res + curr * sign; // flush last number if string didn't end with ')'
-    }
-}
+    return res + curr * sign  # flush last number if string didn't end with ')'
 ```

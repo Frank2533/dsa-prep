@@ -27,29 +27,30 @@ Build a frequency map. Push each word into a min-heap; evict (poll) when size > 
 ║ Decision                                 ║ Why                                                  ║
 ╠══════════════════════════════════════════╬══════════════════════════════════════════════════════╣
 ║ Min-heap of size k                       ║ Evict worst; keep best k in O(n log k)               ║
-║ Ascending freq in comparator             ║ Lowest freq = weakest = at heap top = evicted first  ║
-║ b.word.compareTo(a.word) for equal freq  ║ See below — larger lex evicted first                 ║
+║ Ascending freq in __lt__                 ║ Lowest freq = weakest = at heap top = evicted first  ║
+║ self.word > other.word for equal freq    ║ See below — larger lex evicted first                 ║
 ║ Reverse after draining                   ║ Heap drains ascending; output must be descending     ║
 ╚══════════════════════════════════════════╩══════════════════════════════════════════════════════╝
 
-**Why `b.word.compareTo(a.word)` and not `a.word.compareTo(b.word)`:**
+**Why `self.word > other.word` and not `self.word < other.word` (inside `__lt__`):**
 
-Comparator returning negative → a is "smallest" → a gets evicted first.
-We want the larger lex word evicted. So larger lex must return negative.
+`__lt__` returning True → self is "smallest" → self gets evicted first.
+We want the larger lex word evicted. So `__lt__` must return True when self's word is lex-LARGER.
 
 ```
-a="love", b="i"  →  "i".compareTo("love") = negative  →  a("love") evicted ✓
-a="i",  b="love" →  "love".compareTo("i") = positive  →  a("i") stays    ✓
+self="love", other="i"  →  "love" > "i" = True   →  "love" evicted ✓
+self="i", other="love"  →  "i" > "love" = False  →  "i" stays      ✓
 ```
 
-Flip to `a.compareTo(b)` → "i" evicted, "love" stays → wrong.
-Rule: **comparator returns negative → a evicted. Want larger lex evicted → use `b.compareTo(a)`.**
+Flip to `self.word < other.word` → "i" evicted, "love" stays → wrong.
+Rule: **`__lt__` True → self evicted. Want larger lex evicted → `return self.word > other.word`.**
+Shortcut: with a full heap of `(-freq, word)` tuples, plain tuple order already does both rules — no `__lt__` needed.
 
 ## Pseudocode
 ```
 freq = frequency map of words
 
-minHeap = PriorityQueue with comparator:
+min_heap = heapq list of Pair objects ordered by Pair.__lt__:
     sort by freq ascending
     for equal freq: larger lex word is "smaller" (evicted first)
 
@@ -86,8 +87,8 @@ return list
 
 ## Watch Out For
 - **Drain order is inverted** — min-heap polls ascending (worst first); reverse before returning
-- Comparator for equal freq: `b.word.compareTo(a.word)` → larger lex word is "smaller" → evicted first
-- Evict with `if (heap.size() > k) heap.poll()` — poll AFTER adding, not before
+- `__lt__` for equal freq: `self.word > other.word` → larger lex word is "smaller" → evicted first
+- Evict with `if len(heap) > k: heapq.heappop(heap)` — pop AFTER pushing, not before
 
 ## Dry Run
 `words = ["the","day","is","sunny","the","the","the","sunny","is","is"], k = 4`
@@ -102,54 +103,51 @@ reverse: ["the","is","sunny","day"] ✓
 ```
 
 ## My Solution
-```java
-class Solution {
-    public List<String> topKFrequent(String[] words, int k) {
-        List<String> res = new ArrayList<>();
+```python
+import heapq
+from collections import Counter
+from dataclasses import dataclass
 
-        Map<String, Integer> wordMap = new HashMap<>();
-        for (var word : words) wordMap.merge(word, 1, Integer::sum);
 
-        PriorityQueue<Pair> minHeap = new PriorityQueue<>((a, b) -> {
-            if (a.freq != b.freq) return a.freq - b.freq;
-            return b.word.compareTo(a.word);
-        });
+@dataclass
+class Pair:
+    word: str
+    freq: int
 
-        for (var entrySet : wordMap.entrySet()) {
-            minHeap.offer(new Pair(entrySet.getKey(), entrySet.getValue()));
-            if (minHeap.size() > k) minHeap.poll();
-        }
+    def __lt__(self, other: "Pair") -> bool:  # "smaller" = popped first from the min-heap
+        if self.freq != other.freq:
+            return self.freq < other.freq
+        return self.word > other.word         # lex-larger word is evicted first
 
-        while (!minHeap.isEmpty()) res.add(minHeap.poll().word);
 
-        Collections.reverse(res);
-        return res;
-    }
-    record Pair(String word, int freq) {}
-}
+class Solution:
+    def topKFrequent(self, words: list[str], k: int) -> list[str]:
+        word_map = Counter(words)
+
+        min_heap: list[Pair] = []
+        for word, freq in word_map.items():
+            heapq.heappush(min_heap, Pair(word, freq))
+            if len(min_heap) > k:
+                heapq.heappop(min_heap)
+
+        res = [heapq.heappop(min_heap).word for _ in range(len(min_heap))]
+        res.reverse()
+        return res
 ```
 
 ## Boilerplate Template
-```java
-class Solution {
-    public List<String> topKFrequent(String[] words, int k) {
-        Map<String, Integer> freq = new HashMap<>();
-        for (String w : words) freq.merge(w, 1, Integer::sum);
+```python
+import heapq
+from collections import Counter
 
-        PriorityQueue<Map.Entry<String, Integer>> heap = new PriorityQueue<>((a, b) -> {
-            if (!a.getValue().equals(b.getValue())) return a.getValue() - b.getValue(); // asc freq
-            return b.getKey().compareTo(a.getKey());                                    // larger lex first
-        });
 
-        for (var e : freq.entrySet()) {
-            heap.offer(e);
-            if (heap.size() > k) heap.poll();
-        }
+class Solution:
+    def topKFrequent(self, words: list[str], k: int) -> list[str]:
+        freq = Counter(words)
 
-        List<String> res = new ArrayList<>();
-        while (!heap.isEmpty()) res.add(heap.poll().getKey());
-        Collections.reverse(res);
-        return res;
-    }
-}
+        # Max-heap via tuples: (-freq, word) → highest freq first, then lex-smallest word.
+        # No custom comparator needed — tuple ordering does both rules.
+        heap = [(-f, w) for w, f in freq.items()]
+        heapq.heapify(heap)                                   # O(n)
+        return [heapq.heappop(heap)[1] for _ in range(k)]     # O(k log n)
 ```

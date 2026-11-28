@@ -38,22 +38,22 @@ Use a `color[]` array initialized to -1. For each unvisited node, start BFS. Ass
 
 ## Pseudocode
 ```
-color = int[-1, -1, ..., -1]  // size n
+color = [-1] * n
 
 for each node i:
     if color[i] != -1: continue
     color[i] = 0
     queue = [i]
     while queue not empty:
-        cur = queue.poll()
+        cur = queue.popleft()
         for each neighbor of cur:
             if color[neighbor] == -1:
                 color[neighbor] = 1 - color[cur]
                 queue.add(neighbor)
             elif color[neighbor] == color[cur]:
-                return false
+                return False
 
-return true
+return True
 ```
 
 ## Complexity
@@ -77,37 +77,31 @@ Start at 1: color[1]=1, queue=[1]
 Start at 2: color[2]=0
   Neighbor 1: color[1]=1 ≠ 0 ✓
   Neighbor 3: color[3]=1 ≠ 0 ✓
-All good → return true ✓
+All good → return True ✓
 ```
 
 ## Boilerplate Template
-```java
-import java.util.*;
+```python
+from collections import deque
 
-class Solution {
-    public boolean isBipartite(int[][] graph) {
-        int n = graph.length;
-        int[] color = new int[n];
-        Arrays.fill(color, -1);
 
-        for (int i = 0; i < n; i++) {
-            if (color[i] != -1) continue;  // already colored
-            color[i] = 0;
-            Queue<Integer> queue = new ArrayDeque<>();
-            queue.offer(i);
-            while (!queue.isEmpty()) {
-                int cur = queue.poll();
-                for (int neighbor : graph[cur]) {
-                    if (color[neighbor] == -1) {
-                        color[neighbor] = 1 - color[cur];
-                        queue.offer(neighbor);
-                    } else if (color[neighbor] == color[cur]) {
-                        return false;  // same color = conflict
-                    }
-                }
-            }
-        }
-        return true;
-    }
-}
+class Solution:
+    def isBipartite(self, graph: list[list[int]]) -> bool:
+        n = len(graph)
+        color = [-1] * n
+
+        for i in range(n):
+            if color[i] != -1:
+                continue  # already colored
+            color[i] = 0
+            queue = deque([i])
+            while queue:
+                cur = queue.popleft()
+                for neighbor in graph[cur]:
+                    if color[neighbor] == -1:
+                        color[neighbor] = 1 - color[cur]
+                        queue.append(neighbor)
+                    elif color[neighbor] == color[cur]:
+                        return False  # same color = conflict
+        return True
 ```

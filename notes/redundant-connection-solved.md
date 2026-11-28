@@ -78,38 +78,33 @@ Input: `[[1,2],[1,3],[2,3]]`
 ╚════════╩══════════╩══════════╩═══════╩══════════════╝
 
 ## Boiler Plate Template
-```java
-class Solution {
-    int[] parent;
-    int[] rank;
+```python
+class Solution:
+    def findRedundantConnection(self, edges: list[list[int]]) -> list[int]:
+        n = len(edges)
+        parent = list(range(n + 1))
+        rank = [0] * (n + 1)
 
-    public int[] findRedundantConnection(int[][] edges) {
-        var n = edges.length;
-        parent = new int[n + 1];
-        rank = new int[n + 1];
+        def find(x: int) -> int:
+            if parent[x] != x:
+                parent[x] = find(parent[x])
+            return parent[x]
 
-        for (var i = 1; i <= n; i++) parent[i] = i;
+        def union(x: int, y: int) -> None:
+            root_x, root_y = find(x), find(y)
+            if root_x == root_y:
+                return
+            if rank[root_x] < rank[root_y]:
+                parent[root_x] = root_y
+            elif rank[root_x] > rank[root_y]:
+                parent[root_y] = root_x
+            else:
+                parent[root_y] = root_x
+                rank[root_x] += 1
 
-        for (int[] edge : edges) {
-            int u = edge[0], v = edge[1];
-            if (find(u) == find(v)) return edge;
-            union(u, v);
-        }
-        return new int[] {};
-    }
-
-    private int find(int x) {
-        if (parent[x] != x)
-            parent[x] = find(parent[x]);
-        return parent[x];
-    }
-
-    private void union(int x, int y) {
-        int rootX = find(x), rootY = find(y);
-        if (rootX == rootY) return;
-        if (rank[rootX] < rank[rootY]) parent[rootX] = rootY;
-        else if (rank[rootX] > rank[rootY]) parent[rootY] = rootX;
-        else { parent[rootY] = rootX; rank[rootX]++; }
-    }
-}
+        for u, v in edges:
+            if find(u) == find(v):
+                return [u, v]
+            union(u, v)
+        return []
 ```

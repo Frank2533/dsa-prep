@@ -65,7 +65,7 @@ return count
 ## Watch Out For
 - Forgetting the {0:1} seed → misses subarrays starting at index 0
 - Inserting currPrefix before checking → zero-length subarray false match
-- Using existence check (containsKey only) instead of frequency → undercounts when same prefix sum appears multiple times
+- Using existence check (`in` check only) instead of frequency → undercounts when same prefix sum appears multiple times
 
 ## Dry Run
 nums = [1, 2, -1, 1, 2], k = 3
@@ -84,19 +84,17 @@ Subarray starts at stored_index+1, not stored_index.
 Example: prefix=2 found at index 2 → subarray is nums[3..4]=[1,2]=3, NOT nums[2..4]=[-1,1,2]=2
 
 ## Boilerplate Template
-```java
-public int subarraySum(int[] nums, int k) {
-    Map<Integer, Integer> prefixCount = new HashMap<>();
-    prefixCount.put(0, 1); // seed: empty prefix
+```python
+def subarraySum(self, nums: list[int], k: int) -> int:
+    prefix_count: dict[int, int] = defaultdict(int)
+    prefix_count[0] = 1  # seed: empty prefix
 
-    int currPrefix = 0, count = 0;
+    curr_prefix = count = 0
 
-    for (int num : nums) {
-        currPrefix += num;
-        count += prefixCount.getOrDefault(currPrefix - k, 0);
-        prefixCount.merge(currPrefix, 1, Integer::sum);
-    }
+    for num in nums:
+        curr_prefix += num
+        count += prefix_count.get(curr_prefix - k, 0)
+        prefix_count[curr_prefix] += 1
 
-    return count;
-}
+    return count
 ```

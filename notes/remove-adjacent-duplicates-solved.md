@@ -32,8 +32,8 @@ Iterate through the string. For each char: if stack is non-empty and top == curr
 │ Stack preserves processing order │ Stack bottom = leftmost surviving char;     │
 │                                  │ build result by iterating bottom to top     │
 ├──────────────────────────────────┼─────────────────────────────────────────────┤
-│ Use StringBuilder as stack       │ Efficient: append = push, deleteCharAt =    │
-│                                  │ pop, directly builds result string          │
+│ Use a list of chars as stack     │ Efficient: append = push, pop() =           │
+│                                  │ pop, ''.join() builds result once           │
 └──────────────────────────────────┴─────────────────────────────────────────────┘
 ```
 
@@ -53,7 +53,7 @@ return join(stack)
 - Space: O(n) — stack
 
 ## Watch Out For
-- Use `StringBuilder` as the stack for O(1) string building at the end
+- Use a list of chars as the stack, then `"".join(stack)` once at the end — repeated `str +=` / slicing is O(n²)
 - Chain reactions are handled naturally — each pop might expose the next pair
 
 ## Dry Run
@@ -69,19 +69,14 @@ Result: "ca" ✓
 ```
 
 ## Boilerplate Template
-```java
-class Solution {
-    public String removeDuplicates(String s) {
-        StringBuilder sb = new StringBuilder(); // use as stack
-        for (char c : s.toCharArray()) {
-            int len = sb.length();
-            if (len > 0 && sb.charAt(len - 1) == c) {
-                sb.deleteCharAt(len - 1); // pop — annihilate pair
-            } else {
-                sb.append(c); // push
-            }
-        }
-        return sb.toString();
-    }
-}
+```python
+class Solution:
+    def removeDuplicates(self, s: str) -> str:
+        stack: list[str] = []  # list of chars as stack (strings are immutable)
+        for c in s:
+            if stack and stack[-1] == c:
+                stack.pop()       # pop — annihilate pair
+            else:
+                stack.append(c)   # push
+        return "".join(stack)
 ```

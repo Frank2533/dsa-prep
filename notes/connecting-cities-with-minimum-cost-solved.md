@@ -26,7 +26,7 @@ Build an adjacency list. Seed a min-heap with the start city at cost 0. Poll the
 ╔════════════════════════════════════════════╦══════════════════════════════════════════════════════╗
 ║ Decision                                   ║ Why                                                  ║
 ╠════════════════════════════════════════════╬══════════════════════════════════════════════════════╣
-║ visited boolean array, not key[] array     ║ Simpler and correct; key[] alone allows re-processing║
+║ visited bool list, not key[] array         ║ Simpler and correct; key[] alone allows re-processing║
 ║                                            ║ already-committed nodes if cheaper edge found later  ║
 ╠════════════════════════════════════════════╬══════════════════════════════════════════════════════╣
 ║ Start node cost = 0                        ║ It's already "in" the MST — contributes 0 to total  ║
@@ -125,29 +125,26 @@ heap empty. connected(3) == n(3) → return 6 ✅
 
 ## Boilerplate Template
 
-```java
-// Prim's MST — visited array approach
-Map<Integer, List<int[]>> graph = new HashMap<>();
-for (int[] conn : connections) {
-    graph.computeIfAbsent(conn[0], k -> new ArrayList<>()).add(new int[]{conn[1], conn[2]});
-    graph.computeIfAbsent(conn[1], k -> new ArrayList<>()).add(new int[]{conn[0], conn[2]});
-}
+```python
+# Prim's MST — visited array approach
+graph: dict[int, list[tuple[int, int]]] = defaultdict(list)
+for u, v, cost in connections:
+    graph[u].append((cost, v))
+    graph[v].append((cost, u))
 
-boolean[] visited = new boolean[n + 1];
-PriorityQueue<int[]> pq = new PriorityQueue<>(Comparator.comparingInt(a -> a[1]));
-pq.offer(new int[]{1, 0}); // {node, cost}
-int total = 0, connected = 0;
+visited = [False] * (n + 1)
+pq = [(0, 1)]  # (cost, node) — cost FIRST so the heap orders by it
+total = connected = 0
 
-while (!pq.isEmpty()) {
-    int[] curr = pq.poll();
-    int node = curr[0], cost = curr[1];
-    if (visited[node]) continue;
-    visited[node] = true;
-    total += cost;
-    connected++;
-    for (int[] nbr : graph.getOrDefault(node, Collections.emptyList())) {
-        if (!visited[nbr[0]]) pq.offer(nbr);
-    }
-}
-return connected == n ? total : -1;
+while pq:
+    cost, node = heapq.heappop(pq)
+    if visited[node]:
+        continue
+    visited[node] = True
+    total += cost
+    connected += 1
+    for nbr in graph[node]:
+        if not visited[nbr[1]]:
+            heapq.heappush(pq, nbr)
+return total if connected == n else -1
 ```

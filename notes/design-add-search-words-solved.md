@@ -47,11 +47,11 @@ dfs(node, word, i):
     char c = word[i]
     if c == '.':
         for each child in node.children:
-            if child != null AND dfs(child, word, i+1): return true
-        return false
+            if child is not None AND dfs(child, word, i+1): return True
+        return False
     else:
         child = node.children[c-'a']
-        if child == null: return false
+        if child is None: return False
         return dfs(child, word, i+1)
 ```
 
@@ -67,47 +67,41 @@ dfs(node, word, i):
 ## Dry Run
 ```
 addWord("bad"), addWord("dad"), addWord("mad")
-search(".ad") → root, '.', try a→bad→ dfs(b,".ad",1)→dfs(a,".ad",2)→dfs(d,".ad",3)→isEnd=true ✓
-search("b..") → root→b→a→d→isEnd=true ✓
-search("pad") → root, p: no child 'p' → false ✓
+search(".ad") → root, '.', try a→bad→ dfs(b,".ad",1)→dfs(a,".ad",2)→dfs(d,".ad",3)→isEnd=True ✓
+search("b..") → root→b→a→d→isEnd=True ✓
+search("pad") → root, p: no child 'p' → False ✓
 ```
 
 ## Boilerplate Template
-```java
-class WordDictionary {
-    private final TrieNode root = new TrieNode();
+```python
+class TrieNode:
+    def __init__(self):
+        self.children: dict[str, TrieNode] = {}
+        self.is_end = False
 
-    public void addWord(String word) {
-        TrieNode node = root;
-        for (char c : word.toCharArray()) {
-            int idx = c - 'a';
-            if (node.children[idx] == null) node.children[idx] = new TrieNode();
-            node = node.children[idx];
-        }
-        node.isEnd = true;
-    }
 
-    public boolean search(String word) {
-        return dfs(root, word, 0);
-    }
+class WordDictionary:
+    def __init__(self):
+        self.root = TrieNode()
 
-    private boolean dfs(TrieNode node, String word, int i) {
-        if (i == word.length()) return node.isEnd;
-        char c = word.charAt(i);
-        if (c == '.') {
-            for (TrieNode child : node.children) {
-                if (child != null && dfs(child, word, i + 1)) return true;
-            }
-            return false;
-        } else {
-            TrieNode child = node.children[c - 'a'];
-            return child != null && dfs(child, word, i + 1);
-        }
-    }
+    def addWord(self, word: str) -> None:
+        node = self.root
+        for c in word:
+            node = node.children.setdefault(c, TrieNode())
+        node.is_end = True
 
-    static class TrieNode {
-        TrieNode[] children = new TrieNode[26];
-        boolean isEnd;
-    }
-}
+    def search(self, word: str) -> bool:
+        return self._dfs(self.root, word, 0)
+
+    def _dfs(self, node: TrieNode, word: str, i: int) -> bool:
+        if i == len(word):
+            return node.is_end
+        c = word[i]
+        if c == ".":
+            for child in node.children.values():
+                if self._dfs(child, word, i + 1):
+                    return True
+            return False
+        child = node.children.get(c)
+        return child is not None and self._dfs(child, word, i + 1)
 ```

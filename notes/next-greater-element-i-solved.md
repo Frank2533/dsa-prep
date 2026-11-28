@@ -77,26 +77,19 @@ Result: [-1, 3, -1] ✓
 ```
 
 ## Boilerplate Template
-```java
-import java.util.*;
+```python
+class Solution:
+    def nextGreaterElement(self, nums1: list[int], nums2: list[int]) -> list[int]:
+        index_map = {num: i for i, num in enumerate(nums1)}
 
-class Solution {
-    public int[] nextGreaterElement(int[] nums1, int[] nums2) {
-        Map<Integer, Integer> indexMap = new HashMap<>();
-        for (int i = 0; i < nums1.length; i++) indexMap.put(nums1[i], i);
+        result = [-1] * len(nums1)
 
-        int[] result = new int[nums1.length];
-        Arrays.fill(result, -1);
-
-        Deque<Integer> stack = new ArrayDeque<>();
-        for (int i = nums2.length - 1; i >= 0; i--) {
-            int curr = nums2[i];
-            while (!stack.isEmpty() && stack.peek() <= curr) stack.pop();
-            if (!stack.isEmpty() && indexMap.containsKey(curr))
-                result[indexMap.get(curr)] = stack.peek();
-            stack.push(curr);
-        }
-        return result;
-    }
-}
+        stack: list[int] = []
+        for curr in reversed(nums2):
+            while stack and stack[-1] <= curr:
+                stack.pop()
+            if stack and curr in index_map:
+                result[index_map[curr]] = stack[-1]
+            stack.append(curr)
+        return result
 ```

@@ -43,8 +43,8 @@ left = 1, right = max(piles)
 while left < right:
     mid = (left + right) / 2
     hours = sum of ceil(pile/mid) for each pile
-    if hours <= h: right = mid       // mid might be answer, try smaller
-    else: left = mid + 1             // too slow, need faster
+    if hours <= h: right = mid       # mid might be answer, try smaller
+    else: left = mid + 1             # too slow, need faster
 return left
 ```
 
@@ -69,24 +69,20 @@ left=4=right → return 4 ✓
 ```
 
 ## Boilerplate Template
-```java
-class Solution {
-    public int minEatingSpeed(int[] piles, int h) {
-        int left = 1, right = 0;
-        for (int p : piles) right = Math.max(right, p);
+```python
+class Solution:
+    def minEatingSpeed(self, piles: list[int], h: int) -> int:
+        left, right = 1, max(piles)
 
-        while (left < right) {
-            int mid = left + (right - left) / 2;
-            if (canFinish(piles, mid, h)) right = mid; // mid might be answer
-            else left = mid + 1;
-        }
-        return left;
-    }
+        while left < right:
+            mid = (left + right) // 2
+            if self._can_finish(piles, mid, h):
+                right = mid       # mid might be answer
+            else:
+                left = mid + 1
+        return left
 
-    private boolean canFinish(int[] piles, int speed, int h) {
-        int hours = 0;
-        for (int pile : piles) hours += (pile + speed - 1) / speed; // ceiling division
-        return hours <= h;
-    }
-}
+    def _can_finish(self, piles: list[int], speed: int, h: int) -> bool:
+        hours = sum((pile + speed - 1) // speed for pile in piles)  # ceiling division
+        return hours <= h
 ```

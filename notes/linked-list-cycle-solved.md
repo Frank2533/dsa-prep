@@ -26,8 +26,8 @@ If a cycle exists, fast and slow pointers will eventually meet inside the cycle.
 ┌────────────────────────────────┬─────────────────────────────────────────────┐
 │ Decision                       │ Why                                         │
 ├────────────────────────────────┼─────────────────────────────────────────────┤
-│ Check fast != null AND         │ fast jumps 2 — need to guard both fast      │
-│ fast.next != null              │ and fast.next to avoid NPE                  │
+│ Check fast AND                 │ fast jumps 2 — need to guard both fast      │
+│ fast.next                      │ and fast.next (None.next crashes)           │
 ├────────────────────────────────┼─────────────────────────────────────────────┤
 │ Meeting proves cycle           │ In a cycle, fast gains 1 node per step on   │
 │                                │ slow — they must collide eventually         │
@@ -41,12 +41,12 @@ If a cycle exists, fast and slow pointers will eventually meet inside the cycle.
 ```
 slow = head
 fast = head
-while fast != null AND fast.next != null:
+while fast is not None AND fast.next is not None:
     slow = slow.next
     fast = fast.next.next
     if slow == fast:
-        return true
-return false
+        return True
+return False
 ```
 
 ## Complexity
@@ -63,24 +63,22 @@ return false
 slow=3, fast=3
 slow=2, fast=0  (fast: 3→2→0)
 slow=0, fast=2  (fast: 0→-4→2)
-slow=-4, fast=-4 → MATCH → return true ✓
+slow=-4, fast=-4 → MATCH → return True ✓
 
-[1 → 2 → null] (no cycle)
+[1 → 2 → None] (no cycle)
 slow=1, fast=1
-slow=2, fast=null → exit loop → return false ✓
+slow=2, fast=None → exit loop → return False ✓
 ```
 
 ## Boilerplate Template
-```java
-public class Solution {
-    public boolean hasCycle(ListNode head) {
-        ListNode slow = head, fast = head;
-        while (fast != null && fast.next != null) {
-            slow = slow.next;
-            fast = fast.next.next;
-            if (slow == fast) return true;
-        }
-        return false;
-    }
-}
+```python
+class Solution:
+    def hasCycle(self, head: ListNode | None) -> bool:
+        slow = fast = head
+        while fast and fast.next:
+            slow = slow.next
+            fast = fast.next.next
+            if slow is fast:  # identity, not value equality
+                return True
+        return False
 ```

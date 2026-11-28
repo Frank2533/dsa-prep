@@ -63,44 +63,33 @@ flowchart TD
 ```
 
 ## Boilerplate Template
-```java
-public int ladderLength(String beginWord, String endWord, List<String> wordList) {
-    Set<String> dict = new HashSet<>(wordList);
-    Set<String> visited = new HashSet<>();
+```python
+def ladderLength(self, beginWord: str, endWord: str, wordList: list[str]) -> int:
+    word_set = set(wordList)
+    visited: set[str] = set()
 
-    if (!dict.contains(endWord)) return 0;
+    if endWord not in word_set:
+        return 0
 
-    Queue<String> queue = new LinkedList<>();
-    queue.add(beginWord);
-    visited.add(beginWord); // guard against beginWord being in wordList
-    int level = 1;
+    queue = deque([beginWord])
+    visited.add(beginWord)  # guard against beginWord being in wordList
+    level = 1
 
-    while (!queue.isEmpty()) {
-        int size = queue.size();
-        level++;
-        for (int i = 0; i < size; i++) {
-            String curr = queue.poll();
-            StringBuilder sb = new StringBuilder(curr);
-            for (int pos = 0; pos < curr.length(); pos++) {
-                char original = sb.charAt(pos);
-                for (char ch = 'a'; ch <= 'z'; ch++) {
-                    sb.setCharAt(pos, ch);
-                    String nbr = sb.toString();
-                    if (dict.contains(nbr)) {
-                        if (nbr.equals(endWord)) return level;
-                        if (!visited.contains(nbr)) {
-                            visited.add(nbr);
-                            queue.add(nbr);
-                            dict.remove(nbr);
-                        }
-                    }
-                }
-                sb.setCharAt(pos, original);
-            }
-        }
-    }
-    return 0;
-}
+    while queue:
+        level += 1
+        for _ in range(len(queue)):
+            curr = queue.popleft()
+            for pos in range(len(curr)):
+                for ch in "abcdefghijklmnopqrstuvwxyz":
+                    nbr = curr[:pos] + ch + curr[pos + 1:]  # strings are immutable — build a new one
+                    if nbr in word_set:
+                        if nbr == endWord:
+                            return level
+                        if nbr not in visited:
+                            visited.add(nbr)
+                            queue.append(nbr)
+                            word_set.discard(nbr)
+    return 0
 ```
 
 ## Complexity
@@ -113,54 +102,43 @@ public int ladderLength(String beginWord, String endWord, List<String> wordList)
 - Don't check `curr == endWord` on dequeue — endWord is never enqueued, we return the moment it's generated as a neighbor
 
 ## Complete Code
-```java
-import java.util.*;
+```python
+from collections import deque
+from string import ascii_lowercase
 
-class Solution {
-    public int ladderLength(String beginWord, String endWord, List<String> wordList) {
-        Set<String> dict = new HashSet<>(wordList);
-        Set<String> visited = new HashSet<>();
 
-        if (!dict.contains(endWord)) return 0;
+class Solution:
+    def ladderLength(self, beginWord: str, endWord: str, wordList: list[str]) -> int:
+        word_set = set(wordList)
+        visited: set[str] = set()
 
-        Queue<String> queue = new LinkedList<>();
-        queue.add(beginWord);
-        visited.add(beginWord); // guard: beginWord may exist in wordList
+        if endWord not in word_set:
+            return 0
 
-        int level = 1;
+        queue = deque([beginWord])
+        visited.add(beginWord)  # guard: beginWord may exist in wordList
 
-        while (!queue.isEmpty()) {
-            int levelSize = queue.size();
-            level++;
+        level = 1
 
-            for (int i = 0; i < levelSize; i++) {
-                String curr = queue.poll();
-                StringBuilder sb = new StringBuilder(curr);
+        while queue:
+            level += 1
 
-                for (int pos = 0; pos < curr.length(); pos++) {
-                    char original = sb.charAt(pos);
+            for _ in range(len(queue)):
+                curr = queue.popleft()
 
-                    for (char ch = 'a'; ch <= 'z'; ch++) {
-                        sb.setCharAt(pos, ch);
-                        String nbr = sb.toString();
+                for pos in range(len(curr)):
+                    for ch in ascii_lowercase:
+                        nbr = curr[:pos] + ch + curr[pos + 1:]
 
-                        if (dict.contains(nbr)) {
-                            if (nbr.equals(endWord)) return level;
-                            if (!visited.contains(nbr)) {
-                                visited.add(nbr);
-                                queue.add(nbr);
-                                dict.remove(nbr);
-                            }
-                        }
-                    }
-                    sb.setCharAt(pos, original);
-                }
-            }
-        }
+                        if nbr in word_set:
+                            if nbr == endWord:
+                                return level
+                            if nbr not in visited:
+                                visited.add(nbr)
+                                queue.append(nbr)
+                                word_set.discard(nbr)
 
-        return 0;
-    }
-}
+        return 0
 ```
 
 ## Dry Run

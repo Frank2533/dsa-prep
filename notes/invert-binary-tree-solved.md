@@ -40,13 +40,13 @@ Post-order or pre-order DFS. At each node: recursively invert left and right sub
 ## Pseudocode
 ```
 invert(root):
-    if root == null: return null
+    if root is None: return None
     root.left = invert(root.right)
-    root.right = invert(root.left)   // BUG: left already changed above!
+    root.right = invert(root.left)   # BUG: left already changed above!
 
-// Correct version:
+# Correct version:
 invert(root):
-    if root == null: return null
+    if root is None: return None
     left = invert(root.left)
     right = invert(root.right)
     root.left = right
@@ -81,35 +81,29 @@ After invert:
 ## Boilerplate Template
 
 **Post-order (card original)** — recurse first, swap on return:
-```java
-class Solution {
-    public TreeNode invertTree(TreeNode root) {
-        if (root == null) return null;
-        TreeNode left = invertTree(root.left);
-        TreeNode right = invertTree(root.right);
-        root.left = right;
-        root.right = left;
-        return root;
-    }
-}
+```python
+class Solution:
+    def invertTree(self, root: TreeNode | None) -> TreeNode | None:
+        if not root:
+            return None
+        left = self.invertTree(root.left)
+        right = self.invertTree(root.right)
+        root.left = right
+        root.right = left
+        return root
 ```
 
 **Pre-order (helper style)** — swap first, then recurse. Easier to narrate in interviews:
-```java
-class Solution {
-    public TreeNode invertTree(TreeNode root) {
-        if (root == null) return null;
-        swap(root);
-        return root;
-    }
+```python
+class Solution:
+    def invertTree(self, root: TreeNode | None) -> TreeNode | None:
+        self._swap(root)
+        return root
 
-    private void swap(TreeNode node) {
-        if (node == null) return;
-        TreeNode temp = node.left;
-        node.left = node.right;
-        node.right = temp;
-        swap(node.left);
-        swap(node.right);
-    }
-}
+    def _swap(self, node: TreeNode | None) -> None:
+        if not node:
+            return
+        node.left, node.right = node.right, node.left  # tuple swap — no temp needed
+        self._swap(node.left)
+        self._swap(node.right)
 ```

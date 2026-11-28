@@ -39,7 +39,7 @@ for i, x in nums:
     if y in map:
         return [i, map[y]]
     map[x] = i
-return null
+return None
 ```
 
 ## Complexity
@@ -75,15 +75,13 @@ i=1: x=7, y=2 → map has 2 at index 0 → return [1, 0] ✓
 
 ## Boiler Plate Template
 
-```java
-public int[] twoSum(int[] nums, int target) {
-    Map<Integer, Integer> map = new HashMap<>();
-    for (int i = 0; i < nums.length; i++) {
-        int x = nums[i], y = target - x;
-        if (map.containsKey(y))
-            return new int[] {i, map.get(y)};
-        map.put(x, i);
-    }
-    return null;
-}
+```python
+def twoSum(self, nums: list[int], target: int) -> list[int]:
+    seen: dict[int, int] = {}
+    for i, x in enumerate(nums):
+        y = target - x
+        if y in seen:
+            return [i, seen[y]]
+        seen[x] = i
+    return []
 ```

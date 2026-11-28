@@ -41,19 +41,19 @@ For each index `right`: remove from back all indices where `nums[deque.back] <= 
 
 ## Pseudocode
 ```
-deque = ArrayDeque (stores indices)
+dq = collections.deque()  # stores indices
 result = []
 for right in 0..n-1:
-    // remove smaller elements from back
+    # remove smaller elements from back
     while deque not empty AND nums[deque.back] <= nums[right]:
         deque.pollLast()
     deque.addLast(right)
-    // remove out-of-window index from front
+    # remove out-of-window index from front
     if deque.front < right - k + 1:
         deque.pollFirst()
-    // record max when window is full
+    # record max when window is full
     if right >= k - 1:
-        result.add(nums[deque.front])
+        result.append(nums[deque.front])
 return result
 ```
 
@@ -82,28 +82,27 @@ Result: [3,3,5,5,6,7] ✓
 ```
 
 ## Boilerplate Template
-```java
-import java.util.*;
+```python
+from collections import deque
 
-class Solution {
-    public int[] maxSlidingWindow(int[] nums, int k) {
-        int n = nums.length;
-        int[] result = new int[n - k + 1];
-        Deque<Integer> deque = new ArrayDeque<>(); // stores indices
 
-        for (int right = 0; right < n; right++) {
-            // remove smaller elements from back
-            while (!deque.isEmpty() && nums[deque.peekLast()] <= nums[right])
-                deque.pollLast();
-            deque.addLast(right);
+class Solution:
+    def maxSlidingWindow(self, nums: list[int], k: int) -> list[int]:
+        result: list[int] = []
+        dq: deque[int] = deque()  # stores indices
 
-            // remove out-of-window index from front
-            if (deque.peekFirst() < right - k + 1) deque.pollFirst();
+        for right, num in enumerate(nums):
+            # remove smaller elements from back
+            while dq and nums[dq[-1]] <= num:
+                dq.pop()
+            dq.append(right)
 
-            // record when window is full
-            if (right >= k - 1) result[right - k + 1] = nums[deque.peekFirst()];
-        }
-        return result;
-    }
-}
+            # remove out-of-window index from front
+            if dq[0] < right - k + 1:
+                dq.popleft()
+
+            # record when window is full
+            if right >= k - 1:
+                result.append(nums[dq[0]])
+        return result
 ```

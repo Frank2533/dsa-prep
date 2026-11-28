@@ -42,7 +42,7 @@ DFS helper returns height. At each node: compute left and right heights; update 
 maxDiameter = 0
 
 dfs(node):
-    if node == null: return 0
+    if node is None: return 0
     left = dfs(node.left)
     right = dfs(node.right)
     maxDiameter = max(maxDiameter, left + right)
@@ -77,21 +77,18 @@ Result: 3 ✓
 ```
 
 ## Boilerplate Template
-```java
-class Solution {
-    private int maxDiameter = 0;
+```python
+class Solution:
+    def diameterOfBinaryTree(self, root: TreeNode | None) -> int:
+        self.max_diameter = 0
+        self._dfs(root)
+        return self.max_diameter
 
-    public int diameterOfBinaryTree(TreeNode root) {
-        dfs(root);
-        return maxDiameter;
-    }
-
-    private int dfs(TreeNode node) {
-        if (node == null) return 0;
-        int left = dfs(node.left);
-        int right = dfs(node.right);
-        maxDiameter = Math.max(maxDiameter, left + right); // update global max
-        return 1 + Math.max(left, right);                  // return height
-    }
-}
+    def _dfs(self, node: TreeNode | None) -> int:
+        if not node:
+            return 0
+        left = self._dfs(node.left)
+        right = self._dfs(node.right)
+        self.max_diameter = max(self.max_diameter, left + right)  # update global max
+        return 1 + max(left, right)                               # return height
 ```

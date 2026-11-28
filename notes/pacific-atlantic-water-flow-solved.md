@@ -54,7 +54,7 @@ for each cell (r,c):                    ← O(m×n) cells
 Problems:
 1. Fresh visited[][] allocated per cell — no shared memory across cells
 2. Same subpaths walked repeatedly — cell (2,2) explored once per upstream cell
-3. Backtrack (visited[r][c] = false) undoes all progress — forgets everything
+3. Backtrack (visited[r][c] = False) undoes all progress — forgets everything
 
 REVERSE BFS — O(m×n):
 
@@ -68,8 +68,8 @@ Key difference:
 
 ## Pseudocode
 ```
-seed Pacific queue: top row + left column → mark pacific[r][c] = true
-seed Atlantic queue: bottom row + right column → mark atlantic[r][c] = true
+seed Pacific queue: top row + left column → mark pacific[r][c] = True
+seed Atlantic queue: bottom row + right column → mark atlantic[r][c] = True
 
 bfs(pacQueue, pacific):
   while queue not empty:
@@ -82,7 +82,7 @@ bfs(pacQueue, pacific):
 
 bfs(atlQueue, atlantic): same
 
-result = all (r,c) where pacific[r][c] && atlantic[r][c]
+result = all (r,c) where pacific[r][c] and atlantic[r][c]
 ```
 
 ## Complexity
@@ -139,67 +139,51 @@ T  .  .  .  .   → (4,0)
 **Answer: `[[0,4],[1,3],[1,4],[2,2],[3,0],[3,1],[4,0]]`**
 
 ## Boilerplate Template
-```java
-import java.util.*;
+```python
+from collections import deque
 
-class Solution {
-    public List<List<Integer>> pacificAtlantic(int[][] heights) {
-        int rows = heights.length, cols = heights[0].length;
-        boolean[][] pacific = new boolean[rows][cols];
-        boolean[][] atlantic = new boolean[rows][cols];
 
-        Queue<int[]> pacQueue = new LinkedList<>();
-        Queue<int[]> atlQueue = new LinkedList<>();
+class Solution:
+    def pacificAtlantic(self, heights: list[list[int]]) -> list[list[int]]:
+        rows, cols = len(heights), len(heights[0])
+        pacific = [[False] * cols for _ in range(rows)]
+        atlantic = [[False] * cols for _ in range(rows)]
 
-        // Seed borders — left col + right col
-        for (var r = 0; r < rows; r++) {
-            pacific[r][0] = true;
-            pacQueue.add(new int[]{r, 0});
-            atlantic[r][cols - 1] = true;
-            atlQueue.add(new int[]{r, cols - 1});
-        }
+        pac_queue: deque[tuple[int, int]] = deque()
+        atl_queue: deque[tuple[int, int]] = deque()
 
-        // Seed borders — top row + bottom row
-        for (var c = 0; c < cols; c++) {
-            pacific[0][c] = true;
-            pacQueue.add(new int[]{0, c});
-            atlantic[rows - 1][c] = true;
-            atlQueue.add(new int[]{rows - 1, c});
-        }
+        # Seed borders — left col + right col
+        for r in range(rows):
+            pacific[r][0] = True
+            pac_queue.append((r, 0))
+            atlantic[r][cols - 1] = True
+            atl_queue.append((r, cols - 1))
 
-        bfs(pacQueue, heights, pacific, rows, cols);
-        bfs(atlQueue, heights, atlantic, rows, cols);
+        # Seed borders — top row + bottom row
+        for c in range(cols):
+            pacific[0][c] = True
+            pac_queue.append((0, c))
+            atlantic[rows - 1][c] = True
+            atl_queue.append((rows - 1, c))
 
-        List<List<Integer>> res = new ArrayList<>();
-        for (var r = 0; r < rows; r++) {
-            for (var c = 0; c < cols; c++) {
-                if (pacific[r][c] && atlantic[r][c])
-                    res.add(List.of(r, c));
-            }
-        }
-        return res;
-    }
+        self._bfs(pac_queue, heights, pacific)
+        self._bfs(atl_queue, heights, atlantic)
 
-    private void bfs(Queue<int[]> queue, int[][] heights, boolean[][] visited, int rows, int cols) {
-        int[][] directions = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
+        return [[r, c] for r in range(rows) for c in range(cols)
+                if pacific[r][c] and atlantic[r][c]]
 
-        while (!queue.isEmpty()) {
-            var curr = queue.poll();
-            int r = curr[0], c = curr[1];
+    def _bfs(self, queue: deque, heights: list[list[int]], visited: list[list[bool]]) -> None:
+        rows, cols = len(heights), len(heights[0])
+        directions = ((-1, 0), (1, 0), (0, -1), (0, 1))
 
-            for (int[] dir : directions) {
-                int nr = r + dir[0], nc = c + dir[1];
-
-                if (nr < 0 || nc < 0 || nr >= rows || nc >= cols || visited[nr][nc])
-                    continue;
-
-                // ← customize move condition here for similar problems
-                if (heights[nr][nc] >= heights[r][c]) {
-                    visited[nr][nc] = true;
-                    queue.add(new int[]{nr, nc});
-                }
-            }
-        }
-    }
-}
+        while queue:
+            r, c = queue.popleft()
+            for dr, dc in directions:
+                nr, nc = r + dr, c + dc
+                if not (0 <= nr < rows and 0 <= nc < cols) or visited[nr][nc]:
+                    continue
+                # ← customize move condition here for similar problems
+                if heights[nr][nc] >= heights[r][c]:
+                    visited[nr][nc] = True
+                    queue.append((nr, nc))
 ```
