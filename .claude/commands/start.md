@@ -6,6 +6,23 @@ Always display the Problem Link for every problem announced — sprint due, sugg
 Fetch the link from the problem's solved note file (grep "Problem Link").
 Never announce a problem without its link.
 
+## Check 0 — First Run (empty REVIEW.md)
+If REVIEW.md has no data rows, I'm just starting. Skip Checks 1–3 and start the foundation path below, in order.
+Each step needs 3 solved problems (3-Problem Rule) before moving to the next. Pick an Easy problem first, then Easy/Medium.
+1. Arrays & Hashing (hashmap / hashset)
+2. Two Pointers
+3. Sliding Window
+4. Stack
+5. Binary Search
+6. Linked List
+7. Trees (DFS, then BFS)
+8. Heap / Priority Queue
+9. Backtracking
+10. Graphs (BFS/DFS, then topo sort, union-find)
+11. 1D DP, then 2D DP
+Announce: "Fresh start — step [N]: [topic]. First problem:" with its Problem Link, then follow the CLAUDE.md flow.
+Do NOT jump to DP or advanced graphs early, even though MAANG asks them often.
+
 ## Check 1 — Pattern Lock Sprint Active?
 Find any Stage 1 or Stage 2 problem whose Review Date is today or overdue.
 If found → show a table with columns: Problem | Stage | Due | Link
@@ -34,5 +51,5 @@ Announce: "Gap found: [tag] — last practiced [date]. Suggested:" and give one 
 Follow the full coaching flow from CLAUDE.md once I confirm.
 
 ## If no checks fire
-All patterns are fresh and at 3+ problems.
+All patterns are fresh and at 3+ problems. If the foundation path in Check 0 isn't finished yet, continue it at the next unstarted step instead.
 Announce: "All patterns solid. Time to start a new one. Picking from your weakest area..." and suggest the next pattern based on MAANG frequency (DP > Backtracking > Greedy > advanced graph > rest).

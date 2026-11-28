@@ -138,7 +138,8 @@ class MinHeap:
 
 ---
 
-## Your Recurring Mistakes — Group 8
+## Common Mistakes — Group 8
+# (from the original author's history — add your own as reviews surface them)
 - **Trie search vs startsWith**: checking `is_end` in startsWith (should NOT be there)
 - **Wildcard search**: returning True immediately instead of checking all children when `c == '.'`
 - **Heap build_heap**: starting sift-down from last element instead of last parent
@@ -146,8 +147,8 @@ class MinHeap:
 
 ---
 
-## Solved Card Examples
-- Trie: `implement-trie-solved.md`
-- Trie + wildcard: `design-add-search-words-solved.md`
-- Trie + backtracking: `word-search-ii-solved.md`
-- Heap design: `min-heap-construction-solved.md`
+## Reference Card Examples (notes/reference/)
+- Trie: `reference/implement-trie-solved.md`
+- Trie + wildcard: `reference/design-add-search-words-solved.md`
+- Trie + backtracking: `reference/word-search-ii-solved.md`
+- Heap design: `reference/min-heap-construction-solved.md`

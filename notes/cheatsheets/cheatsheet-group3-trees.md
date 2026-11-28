@@ -242,7 +242,8 @@ def lca(root: TreeNode | None, p: TreeNode, q: TreeNode) -> TreeNode | None:
 
 ---
 
-## Your Recurring Mistakes — Group 3
+## Common Mistakes — Group 3
+# (from the original author's history — add your own as reviews surface them)
 - **Global variable**: updating it in the return value instead of separately (and forgetting `nonlocal`)
 - **BST validation**: seeding bounds with node values instead of ±infinity — fails on extreme values
 - **Sentinel pattern**: not checking -1 immediately after recursive call
@@ -251,10 +252,10 @@ def lca(root: TreeNode | None, p: TreeNode, q: TreeNode) -> TreeNode | None:
 
 ---
 
-## Solved Card Examples
-- Post-order global: `diameter-binary-tree-solved.md` · `binary-tree-maximum-path-sum-solved.md`
-- BST: `validate-bst-solved.md` · `kth-smallest-bst-solved.md`
-- Tree BFS: `maximum-width-binary-tree-solved.md` · `vertical-order-traversal-solved.md`
-- Construct: `construct-binary-tree-preorder-inorder-solved.md`
-- LCA: `lowest-common-ancestor-binary-tree-solved.md`
-- Serialize: `serialize-deserialize-binary-tree-solved.md`
+## Reference Card Examples (notes/reference/)
+- Post-order global: `reference/diameter-binary-tree-solved.md` · `reference/binary-tree-maximum-path-sum-solved.md`
+- BST: `reference/validate-bst-solved.md` · `reference/kth-smallest-bst-solved.md`
+- Tree BFS: `reference/maximum-width-binary-tree-solved.md` · `reference/vertical-order-traversal-solved.md`
+- Construct: `reference/construct-binary-tree-preorder-inorder-solved.md`
+- LCA: `reference/lowest-common-ancestor-binary-tree-solved.md`
+- Serialize: `reference/serialize-deserialize-binary-tree-solved.md`
